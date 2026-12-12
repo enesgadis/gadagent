@@ -1,0 +1,42 @@
+{
+  "(closed-loop cost control OR adaptive threshold calibration) (software OR agent OR distributed OR concurrency)": [
+    {
+      "patent_id": "US11194318B2",
+      "title": "Systems and methods utilizing noise analysis to determine conveyor performance",
+      "assignee": "Strong Force Iot Portfolio 2016, Llc",
+      "publication_date": "2021-12-07",
+      "snippet": "In embodiments, the local data collection system includes distributed complex programmable logic device (“CPLD”) chips each dedicated to a data bus for logic control of the multiple multiplexing units and the multiple data acquisition units that receive the multiple data streams from the multiple …",
+      "source": "google_patents_live",
+      "url": "https://patents.google.com/patent/US11194318B2/en",
+      "principle_id": 23,
+      "principle_name": "#23 Feedback (Geri bildirim)",
+      "cpc_codes": [
+        "G06F8/71",
+        "G06F9/52",
+        "G06F9/50",
+        "G06N3/04"
+      ],
+      "query_used": "(closed-loop cost control OR adaptive threshold calibration) (software OR agent OR distributed OR concurrency)"
+    }
+  ],
+  "(deterministic policy engine OR zero-generation probability classification) (software OR agent OR distributed OR concurrency)": [
+    {
+      "patent_id": "US8931094B2",
+      "title": "System and methods for detecting malicious email transmission",
+      "assignee": "The Trustees Of Columbia University In The City Of New York",
+      "publication_date": "2015-01-06",
+      "snippet": "FIG. 1 , has two primary components, one or more clients 20 and one or more servers 40 . The client 20 is defined herein as a program integrated with an email server 22 , which monitors and logs email traffic 50 for one or more email accounts 26 , and which generates reports that are sent to the server",
+      "source": "google_patents_live",
+      "url": "https://patents.google.com/patent/US8931094B2/en",
+      "principle_id": 28,
+      "principle_name": "#28 Mechanics substitution (Mekanik sistemin yerine koyma)",
+      "cpc_codes": [
+        "G06F8/71",
+        "G06F9/52",
+        "G06F9/50",
+        "G06N3/04"
+      ],
+      "query_used": "(deterministic policy engine OR zero-generation probability classification) (software OR agent OR distributed OR concurrency)"
+    }
+  ]
+}

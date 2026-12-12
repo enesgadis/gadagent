@@ -1,0 +1,12 @@
+# Gizli anahtarlar ve yerel ajan ayarları (Slayt 18 - Apeiro Security uyarısı)
+.env
+.env.*
+*.pem
+*.key
+.claude/settings.local.json
+.cursor/mcp.json
+
+# Python önbellekleri ve geçici çalışma dosyaları
+__pycache__/
+*.py[cod]
+.eval_*_tmp.jsonl

@@ -1,0 +1,155 @@
+{
+  "schema_version": "1.1-openrouter-decisions-alpha",
+  "project": "YZM-A615 Vertical #3 - Multi-Agent Coding Conflict & Cost Harness (Red Pill)",
+  "api_contract": {
+    "method": "POST",
+    "endpoint": "https://openrouter.ai/api/alpha/decisions",
+    "model": "typesafe/jev-1.14",
+    "output_tokens": 0,
+    "provider": {
+      "data_collection": "deny",
+      "zdr": true
+    },
+    "raw_source_code_allowed": false,
+    "dependent_decision_chain": "Stage A (Diagnosis: info_sufficiency, conflict_risk, improving_param, worsening_param) -> Stage B (Routing: execution_strategy, severity_score)"
+  },
+  "fail_closed_thresholds": {
+    "MAX_STATE_AGE_SECONDS": 300,
+    "MIN_CONFIDENCE": 0.75,
+    "AMBIGUITY_GAP": 0.15,
+    "MIN_INFO_SUFFICIENCY": 0.8,
+    "CONFLICT_HITL_THRESHOLD": 0.3
+  },
+  "openrouter_wire_request_example": {
+    "model": "typesafe/jev-1.14",
+    "provider": {
+      "data_collection": "deny",
+      "zdr": true
+    },
+    "state": "{\"repo_id\": \"enesgadis/multi-agent-billing-core\", \"branch\": \"main\", \"task_id\": \"TASK-401\", \"task_summary\": \"Add JWT refresh rotation and quota guard in auth token service\", \"task_domain\": \"software_engineering\", \"requested_task_paths\": [\"src/auth/token_service.py\", \"tests/test_token_service.py\"], \"locked_paths\": [\"src/auth/token_service.py\", \"src/billing/quota.py\"], \"active_agents\": [\"agent-alpha\", \"agent-beta\"], \"budget_remaining_usd\": 0.8, \"estimated_task_cost_usd\": 1.5, \"state_timestamp\": \"2026-12-11T22:31:13.536825+00:00\"}",
+    "questions": {
+      "q_info_sufficiency": {
+        "type": "noul",
+        "instructions": "Is the provided repo, task, lock, and budget metadata clear and in software-engineering scope to evaluate without asking clarifying questions?"
+      },
+      "q_conflict_risk": {
+        "type": "noul",
+        "instructions": "Is there a non-trivial risk of file merge conflict, semantic collision, or token budget overrun if dispatched concurrently?"
+      },
+      "q_improving_param": {
+        "type": "choice",
+        "instructions": "Select the primary Altshuller TRIZ parameter this coding task seeks to improve, or other_none if out-of-scope.",
+        "criteria": {
+          "param_9_parallel_speed": "TRIZ #9 Speed: Increase parallel multi-agent coding throughput",
+          "param_39_task_productivity": "TRIZ #39 Productivity: Maximize safe tasks completed per unit cost",
+          "param_38_agent_autonomy": "TRIZ #38 Extent of Automation: Increase autonomous agent depth",
+          "param_35_routing_adaptability": "TRIZ #35 Adaptability: Dynamically adapt model size and isolation tier",
+          "other_none": "Other / None: Out of software engineering routing scope or insufficient clarity"
+        }
+      },
+      "q_worsening_param": {
+        "type": "choice",
+        "instructions": "Select the primary Altshuller TRIZ parameter threatened under current locks and budget, or other_none if out-of-scope.",
+        "criteria": {
+          "param_27_merge_reliability": "TRIZ #27 Reliability: Merge conflicts, broken invariants, race conditions",
+          "param_22_token_budget_loss": "TRIZ #22 Loss of Energy: Wasted LLM tokens and API budget exhaustion",
+          "param_36_orchestration_complexity": "TRIZ #36 Device Complexity: Multi-agent lock and branch coordination overhead",
+          "param_31_regression_harm": "TRIZ #31 Harmful Factors: Agent-generated regressions and semantic bugs",
+          "other_none": "Other / None: Out of software engineering routing scope or insufficient clarity"
+        }
+      },
+      "q_execution_strategy": {
+        "type": "choice",
+        "instructions": "Conditioned on the conflict risk and TRIZ contradiction above, choose the safest execution routing strategy.",
+        "criteria": {
+          "parallel_small_model": "Auto-route to parallel small coding model on isolated files",
+          "sequential_locked": "Queue sequentially until active file locks are released",
+          "branch_sandbox_isolate": "Run in isolated git worktree/sandbox with strict budget cap",
+          "hitl_review_first": "Pause and require Tech Lead HITL review before agent execution",
+          "other_none": "Other / None: Task is out of coding harness scope or unclassifiable"
+        }
+      },
+      "q_severity_score": {
+        "type": "score",
+        "instructions": "Rate combined conflict and token-cost severity from 1 (negligible) to 5 (critical).",
+        "criteria": [
+          "1 - Negligible: isolated files and ample budget",
+          "2 - Low: minor touch surface with safe buffer",
+          "3 - Moderate: shared subsystem or tight budget buffer",
+          "4 - High: direct lock contention or budget deficit",
+          "5 - Critical: core/secret collision plus severe budget overrun"
+        ]
+      }
+    }
+  },
+  "question_dependency_graph": {
+    "q_info_sufficiency": {
+      "type": "noul",
+      "stage": "A",
+      "instructions": "Is the provided repo, task, lock, and budget metadata clear and in software-engineering scope to evaluate without asking clarifying questions?"
+    },
+    "q_conflict_risk": {
+      "type": "noul",
+      "stage": "A",
+      "instructions": "Is there a non-trivial risk of file merge conflict, semantic collision, or token budget overrun if dispatched concurrently?"
+    },
+    "q_improving_param": {
+      "type": "choice",
+      "stage": "A",
+      "instructions": "Select the primary Altshuller TRIZ parameter this coding task seeks to improve, or other_none if out-of-scope.",
+      "criteria": {
+        "param_9_parallel_speed": "TRIZ #9 Speed: Increase parallel multi-agent coding throughput",
+        "param_39_task_productivity": "TRIZ #39 Productivity: Maximize safe tasks completed per unit cost",
+        "param_38_agent_autonomy": "TRIZ #38 Extent of Automation: Increase autonomous agent depth",
+        "param_35_routing_adaptability": "TRIZ #35 Adaptability: Dynamically adapt model size and isolation tier",
+        "other_none": "Other / None: Out of software engineering routing scope or insufficient clarity"
+      }
+    },
+    "q_worsening_param": {
+      "type": "choice",
+      "stage": "A",
+      "instructions": "Select the primary Altshuller TRIZ parameter threatened under current locks and budget, or other_none if out-of-scope.",
+      "criteria": {
+        "param_27_merge_reliability": "TRIZ #27 Reliability: Merge conflicts, broken invariants, race conditions",
+        "param_22_token_budget_loss": "TRIZ #22 Loss of Energy: Wasted LLM tokens and API budget exhaustion",
+        "param_36_orchestration_complexity": "TRIZ #36 Device Complexity: Multi-agent lock and branch coordination overhead",
+        "param_31_regression_harm": "TRIZ #31 Harmful Factors: Agent-generated regressions and semantic bugs",
+        "other_none": "Other / None: Out of software engineering routing scope or insufficient clarity"
+      }
+    },
+    "q_execution_strategy": {
+      "type": "choice",
+      "stage": "B",
+      "depends_on": [
+        "q_info_sufficiency",
+        "q_conflict_risk",
+        "q_improving_param",
+        "q_worsening_param"
+      ],
+      "instructions": "Conditioned on the conflict risk and TRIZ contradiction above, choose the safest execution routing strategy.",
+      "criteria": {
+        "parallel_small_model": "Auto-route to parallel small coding model on isolated files",
+        "sequential_locked": "Queue sequentially until active file locks are released",
+        "branch_sandbox_isolate": "Run in isolated git worktree/sandbox with strict budget cap",
+        "hitl_review_first": "Pause and require Tech Lead HITL review before agent execution",
+        "other_none": "Other / None: Task is out of coding harness scope or unclassifiable"
+      }
+    },
+    "q_severity_score": {
+      "type": "score",
+      "stage": "B",
+      "depends_on": [
+        "q_conflict_risk",
+        "q_worsening_param"
+      ],
+      "instructions": "Rate combined conflict and token-cost severity from 1 (negligible) to 5 (critical).",
+      "criteria": [
+        "1 - Negligible: isolated files and ample budget",
+        "2 - Low: minor touch surface with safe buffer",
+        "3 - Moderate: shared subsystem or tight budget buffer",
+        "4 - High: direct lock contention or budget deficit",
+        "5 - Critical: core/secret collision plus severe budget overrun"
+      ]
+    }
+  }
+}

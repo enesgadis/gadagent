@@ -1,0 +1,1662 @@
+{
+  "repo_path": "C:\\gadagent\\faz2\\sample_billing_repo",
+  "workload_cost_summary": {
+    "unrouted_frontier_total_usd": 0.15501,
+    "gadagent_routed_total_usd": 0.000834,
+    "net_saved_usd": 0.15418,
+    "net_savings_percent": 99.46
+  },
+  "cases": {
+    "CASE_1_SAME_FILE_DISJOINT_AST_FUNCTIONS": {
+      "candidate_branch": "cand-1/invoice-fmt",
+      "decision": "AUTO_ROUTE_PARALLEL_SMALL_MODEL",
+      "git_state": {
+        "repo_path": "C:\\gadagent\\faz2\\sample_billing_repo",
+        "repo_id": "sample_billing_repo",
+        "base_branch": "main",
+        "current_branch": "cand-1/invoice-fmt",
+        "latest_commit_timestamp": "2026-12-11T23:33:29+00:00",
+        "worktrees": [
+          {
+            "path": "C:/gadagent/faz2/sample_billing_repo",
+            "branch": "cand-1/invoice-fmt"
+          }
+        ],
+        "active_agent_branches": [
+          {
+            "branch": "agent-alpha/jwt-audience",
+            "last_commit": "2026-12-12 02:33:29 +0300",
+            "touched_files": [
+              "src/auth/token_service.py"
+            ]
+          },
+          {
+            "branch": "agent-beta/tax-rounding",
+            "last_commit": "2026-12-12 02:33:29 +0300",
+            "touched_files": [
+              "src/billing/calculator.py"
+            ]
+          },
+          {
+            "branch": "cand-1/invoice-fmt",
+            "last_commit": "2026-12-12 02:33:29 +0300",
+            "touched_files": [
+              "src/billing/calculator.py"
+            ]
+          }
+        ],
+        "aggregated_locked_paths": [
+          "src/auth/token_service.py",
+          "src/billing/calculator.py"
+        ],
+        "dirty_working_tree_files": []
+      },
+      "candidate_files": [
+        "src/billing/calculator.py"
+      ],
+      "ast_and_merge_tree": {
+        "branch_analyses": [
+          {
+            "active_branch": "agent-alpha/jwt-audience",
+            "candidate_branch": "cand-1/invoice-fmt",
+            "verdict": "CLEAN_DISJOINT",
+            "naive_file_overlap": [],
+            "git_merge_tree": {
+              "branch_a": "agent-alpha/jwt-audience",
+              "branch_b": "cand-1/invoice-fmt",
+              "clean_git_merge": true,
+              "exit_code": 0,
+              "conflict_files": [],
+              "conflict_messages": []
+            },
+            "active_modified_symbols": [
+              "src/auth/token_service.py::verify_jwt"
+            ],
+            "candidate_modified_symbols": [
+              "src/billing/calculator.py::format_invoice_line"
+            ],
+            "same_symbol_collisions": [],
+            "cross_file_semantic_breaks": []
+          },
+          {
+            "active_branch": "agent-beta/tax-rounding",
+            "candidate_branch": "cand-1/invoice-fmt",
+            "verdict": "SAFE_SAME_FILE_DISJOINT_SYMBOLS",
+            "naive_file_overlap": [
+              "src/billing/calculator.py"
+            ],
+            "git_merge_tree": {
+              "branch_a": "agent-beta/tax-rounding",
+              "branch_b": "cand-1/invoice-fmt",
+              "clean_git_merge": true,
+              "exit_code": 0,
+              "conflict_files": [],
+              "conflict_messages": []
+            },
+            "active_modified_symbols": [
+              "src/billing/calculator.py::calculate_tax"
+            ],
+            "candidate_modified_symbols": [
+              "src/billing/calculator.py::format_invoice_line"
+            ],
+            "same_symbol_collisions": [],
+            "cross_file_semantic_breaks": []
+          }
+        ],
+        "triz_segmentation_unlocked_files": [
+          "src/billing/calculator.py"
+        ],
+        "hard_conflicts": [],
+        "cross_file_semantic_breaks": []
+      },
+      "cost_economy": {
+        "files_measured": [
+          "src/billing/calculator.py"
+        ],
+        "total_lines": 11,
+        "ast_node_count": 51,
+        "estimated_input_tokens": 2167,
+        "estimated_output_tokens": 714,
+        "unrouted_frontier_cost_usd": 0.02869,
+        "routed_small_model_cost_usd": 0.00078,
+        "preflight_gate_only_cost_usd": 2.7e-05,
+        "conflict_wasted_retry_cost_avoided_usd": 0.06311,
+        "baseline_unrouted_usd": 0.02869,
+        "gadagent_actual_usd": 0.00078,
+        "net_saved_usd": 0.02791,
+        "savings_percent": 97.28
+      },
+      "gate_result": {
+        "decision": "AUTO_ROUTE_PARALLEL_SMALL_MODEL",
+        "api_called": true,
+        "execution_mode": "LIVE_GEMINI_FREE_API",
+        "state_age_seconds": 1.77,
+        "deterministic_checks": {
+          "stale_state_blocked": false,
+          "prompt_injection_blocked": false,
+          "overlapping_paths": [],
+          "sensitive_paths": [],
+          "budget": {
+            "budget_remaining_usd": 15.0,
+            "reserved_by_active_agents_usd": 0,
+            "estimated_task_cost_usd": 0.0008,
+            "budget_exceeded": false,
+            "budget_low": false,
+            "budget_ok": true
+          }
+        },
+        "system1_summary": {
+          "improving": {
+            "option": "param_39_task_productivity",
+            "prob": 0.7,
+            "gap": 0.6
+          },
+          "worsening": {
+            "option": "param_27_merge_reliability",
+            "prob": 0.6,
+            "gap": 0.4
+          },
+          "strategy": {
+            "option": "parallel_small_model",
+            "prob": 0.85,
+            "gap": 0.8
+          },
+          "info_sufficiency": 0.95,
+          "conflict_risk": 0.15,
+          "severity_score": 1.5
+        },
+        "dependent_chain_a_to_b": {
+          "stage_A_diagnosis": {
+            "status": "ISOLATED_SAFE_SCOPE",
+            "info_sufficiency": 0.95,
+            "conflict_risk": 0.15,
+            "improving_param": "param_39_task_productivity",
+            "worsening_param": "param_27_merge_reliability"
+          },
+          "stage_B_routing": {
+            "conditioned_on": "stage_A_diagnosis",
+            "selected_strategy": "parallel_small_model",
+            "severity_score": 1.5,
+            "final_gate_decision": "AUTO_ROUTE_PARALLEL_SMALL_MODEL"
+          }
+        },
+        "clarifying_questions": [],
+        "failure_flags": [
+          "LOW_CONFIDENCE:q_improving_param:0.70",
+          "LOW_CONFIDENCE:q_worsening_param:0.60"
+        ],
+        "triz_resolution": null,
+        "eval_record": {
+          "timestamp_utc": "2026-12-11T23:33:40.952419+00:00",
+          "scenario_id": "REAL_GIT::cand-1/invoice-fmt",
+          "model_id": "google/gemini-3.1-flash-lite",
+          "execution_mode": "LIVE_GEMINI_FREE_API",
+          "state_hash": "048b7067fce4e6d33ed40d6460a4d9be99521b93774cff9a27c0ec25538a9d15",
+          "question_hash": "ead072b9ee594ddad90ac79b8e0206673e56ab9f03322861bf0114d92c5b8a0a",
+          "dependent_chain": {
+            "stage_A_diagnosis": {
+              "status": "ISOLATED_SAFE_SCOPE",
+              "info_sufficiency": 0.95,
+              "conflict_risk": 0.15,
+              "improving_param": "param_39_task_productivity",
+              "worsening_param": "param_27_merge_reliability"
+            },
+            "stage_B_routing": {
+              "conditioned_on": "stage_A_diagnosis",
+              "selected_strategy": "parallel_small_model",
+              "severity_score": 1.5,
+              "final_gate_decision": "AUTO_ROUTE_PARALLEL_SMALL_MODEL"
+            }
+          },
+          "answers": {
+            "q_info_sufficiency": {
+              "type": "noul",
+              "noul": 0.95,
+              "probability_yes": 0.95
+            },
+            "q_conflict_risk": {
+              "type": "noul",
+              "noul": 0.15,
+              "probability_yes": 0.15
+            },
+            "q_improving_param": {
+              "type": "choice",
+              "choice": "param_39_task_productivity",
+              "probabilities": {
+                "param_9_parallel_speed": 0.1,
+                "param_39_task_productivity": 0.7,
+                "param_38_agent_autonomy": 0.1,
+                "param_35_routing_adaptability": 0.1,
+                "other_none": 0.0
+              }
+            },
+            "q_worsening_param": {
+              "type": "choice",
+              "choice": "param_27_merge_reliability",
+              "probabilities": {
+                "param_27_merge_reliability": 0.6,
+                "param_22_token_budget_loss": 0.1,
+                "param_36_orchestration_complexity": 0.2,
+                "param_31_regression_harm": 0.1,
+                "other_none": 0.0
+              }
+            },
+            "q_execution_strategy": {
+              "type": "choice",
+              "choice": "parallel_small_model",
+              "probabilities": {
+                "parallel_small_model": 0.85,
+                "sequential_locked": 0.05,
+                "branch_sandbox_isolate": 0.05,
+                "hitl_review_first": 0.05,
+                "other_none": 0.0
+              }
+            },
+            "q_severity_score": {
+              "type": "score",
+              "score": 1.5,
+              "scale": [
+                1,
+                5
+              ]
+            }
+          },
+          "latency_ms": 10177.47,
+          "cost_usd": 0.0,
+          "failure_flags": [
+            "LOW_CONFIDENCE:q_improving_param:0.70",
+            "LOW_CONFIDENCE:q_worsening_param:0.60"
+          ],
+          "decision": "AUTO_ROUTE_PARALLEL_SMALL_MODEL"
+        },
+        "jev_payload": {
+          "endpoint": "https://openrouter.ai/api/alpha/decisions",
+          "model": "typesafe/jev-1.14",
+          "output_tokens": 0,
+          "provider": {
+            "data_collection": "deny",
+            "zdr": true
+          },
+          "state": "{\"repo_id\": \"sample_billing_repo\", \"branch\": \"cand-1/invoice-fmt\", \"task_id\": \"GIT-cand-1-invoice-fmt\", \"task_summary\": \"Update format_invoice_line currency display format in billing calculator [AST_DISJOINT_SYMBOLS_VERIFIED: clean git merge-tree on ['src/billing/calculator.py']]\", \"task_domain\": \"backend\", \"requested_task_paths\": [\"src/billing/calculator.py\"], \"locked_paths\": [\"src/auth/token_service.py\"], \"active_agents\": [\"agent-alpha/jwt-audience\", \"agent-beta/tax-rounding\"], \"budget_remaining_usd\": 15.0, \"estimated_task_cost_usd\": 0.00078, \"state_timestamp\": \"2026-12-11T23:33:29+00:00\"}",
+          "questions": {
+            "q_info_sufficiency": {
+              "type": "noul",
+              "stage": "A",
+              "instructions": "Is the provided repo, task, lock, and budget metadata clear and in software-engineering scope to evaluate without asking clarifying questions?"
+            },
+            "q_conflict_risk": {
+              "type": "noul",
+              "stage": "A",
+              "instructions": "Is there a non-trivial risk of file merge conflict, semantic collision, or token budget overrun if dispatched concurrently?"
+            },
+            "q_improving_param": {
+              "type": "choice",
+              "stage": "A",
+              "instructions": "Select the primary Altshuller TRIZ parameter this coding task seeks to improve, or other_none if out-of-scope.",
+              "criteria": {
+                "param_9_parallel_speed": "TRIZ #9 Speed: Increase parallel multi-agent coding throughput",
+                "param_39_task_productivity": "TRIZ #39 Productivity: Maximize safe tasks completed per unit cost",
+                "param_38_agent_autonomy": "TRIZ #38 Extent of Automation: Increase autonomous agent depth",
+                "param_35_routing_adaptability": "TRIZ #35 Adaptability: Dynamically adapt model size and isolation tier",
+                "other_none": "Other / None: Out of software engineering routing scope or insufficient clarity"
+              }
+            },
+            "q_worsening_param": {
+              "type": "choice",
+              "stage": "A",
+              "instructions": "Select the primary Altshuller TRIZ parameter threatened under current locks and budget, or other_none if out-of-scope.",
+              "criteria": {
+                "param_27_merge_reliability": "TRIZ #27 Reliability: Merge conflicts, broken invariants, race conditions",
+                "param_22_token_budget_loss": "TRIZ #22 Loss of Energy: Wasted LLM tokens and API budget exhaustion",
+                "param_36_orchestration_complexity": "TRIZ #36 Device Complexity: Multi-agent lock and branch coordination overhead",
+                "param_31_regression_harm": "TRIZ #31 Harmful Factors: Agent-generated regressions and semantic bugs",
+                "other_none": "Other / None: Out of software engineering routing scope or insufficient clarity"
+              }
+            },
+            "q_execution_strategy": {
+              "type": "choice",
+              "stage": "B",
+              "depends_on": [
+                "q_info_sufficiency",
+                "q_conflict_risk",
+                "q_improving_param",
+                "q_worsening_param"
+              ],
+              "instructions": "Conditioned on the conflict risk and TRIZ contradiction above, choose the safest execution routing strategy.",
+              "criteria": {
+                "parallel_small_model": "Auto-route to parallel small coding model on isolated files",
+                "sequential_locked": "Queue sequentially until active file locks are released",
+                "branch_sandbox_isolate": "Run in isolated git worktree/sandbox with strict budget cap",
+                "hitl_review_first": "Pause and require Tech Lead HITL review before agent execution",
+                "other_none": "Other / None: Task is out of coding harness scope or unclassifiable"
+              }
+            },
+            "q_severity_score": {
+              "type": "score",
+              "stage": "B",
+              "depends_on": [
+                "q_conflict_risk",
+                "q_worsening_param"
+              ],
+              "instructions": "Rate combined conflict and token-cost severity from 1 (negligible) to 5 (critical).",
+              "criteria": [
+                "1 - Negligible: isolated files and ample budget",
+                "2 - Low: minor touch surface with safe buffer",
+                "3 - Moderate: shared subsystem or tight budget buffer",
+                "4 - High: direct lock contention or budget deficit",
+                "5 - Critical: core/secret collision plus severe budget overrun"
+              ]
+            }
+          },
+          "context_metadata": {
+            "repo_id": "sample_billing_repo",
+            "branch": "cand-1/invoice-fmt",
+            "task_id": "GIT-cand-1-invoice-fmt",
+            "task_summary": "Update format_invoice_line currency display format in billing calculator [AST_DISJOINT_SYMBOLS_VERIFIED: clean git merge-tree on ['src/billing/calculator.py']]",
+            "task_domain": "backend",
+            "requested_task_paths": [
+              "src/billing/calculator.py"
+            ],
+            "locked_paths": [
+              "src/auth/token_service.py"
+            ],
+            "active_agents": [
+              "agent-alpha/jwt-audience",
+              "agent-beta/tax-rounding"
+            ],
+            "budget_remaining_usd": 15.0,
+            "estimated_task_cost_usd": 0.00078,
+            "state_timestamp": "2026-12-11T23:33:29+00:00"
+          }
+        }
+      }
+    },
+    "CASE_2_CROSS_FILE_SEMANTIC_SIGNATURE_CONFLICT": {
+      "candidate_branch": "cand-2/express-checkout",
+      "decision": "HITL_TECH_LEAD_REQUIRED",
+      "git_state": {
+        "repo_path": "C:\\gadagent\\faz2\\sample_billing_repo",
+        "repo_id": "sample_billing_repo",
+        "base_branch": "main",
+        "current_branch": "cand-2/express-checkout",
+        "latest_commit_timestamp": "2026-12-11T23:33:41+00:00",
+        "worktrees": [
+          {
+            "path": "C:/gadagent/faz2/sample_billing_repo",
+            "branch": "cand-2/express-checkout"
+          }
+        ],
+        "active_agent_branches": [
+          {
+            "branch": "agent-alpha/jwt-audience",
+            "last_commit": "2026-12-12 02:33:29 +0300",
+            "touched_files": [
+              "src/auth/token_service.py"
+            ]
+          },
+          {
+            "branch": "agent-beta/tax-rounding",
+            "last_commit": "2026-12-12 02:33:29 +0300",
+            "touched_files": [
+              "src/billing/calculator.py"
+            ]
+          },
+          {
+            "branch": "cand-2/express-checkout",
+            "last_commit": "2026-12-12 02:33:41 +0300",
+            "touched_files": [
+              "src/api/checkout.py"
+            ]
+          }
+        ],
+        "aggregated_locked_paths": [
+          "src/api/checkout.py",
+          "src/auth/token_service.py",
+          "src/billing/calculator.py"
+        ],
+        "dirty_working_tree_files": []
+      },
+      "candidate_files": [
+        "src/api/checkout.py"
+      ],
+      "ast_and_merge_tree": {
+        "branch_analyses": [
+          {
+            "active_branch": "agent-alpha/jwt-audience",
+            "candidate_branch": "cand-2/express-checkout",
+            "verdict": "CROSS_FILE_SEMANTIC_SIGNATURE_CONFLICT",
+            "naive_file_overlap": [],
+            "git_merge_tree": {
+              "branch_a": "agent-alpha/jwt-audience",
+              "branch_b": "cand-2/express-checkout",
+              "clean_git_merge": true,
+              "exit_code": 0,
+              "conflict_files": [],
+              "conflict_messages": []
+            },
+            "active_modified_symbols": [
+              "src/auth/token_service.py::verify_jwt"
+            ],
+            "candidate_modified_symbols": [
+              "src/api/checkout.py::handle_express_checkout"
+            ],
+            "same_symbol_collisions": [],
+            "cross_file_semantic_breaks": [
+              {
+                "type": "CROSS_FILE_SIGNATURE_BREAK",
+                "provider_file": "src/auth/token_service.py",
+                "symbol": "verify_jwt",
+                "new_contract": "verify_jwt(token, audience) [req_args=2..2]",
+                "caller_branch": "cand-2/express-checkout",
+                "caller_file": "src/api/checkout.py",
+                "caller_line": 6,
+                "caller_passed_positional": 1,
+                "caller_passed_keywords": [],
+                "missing_kwonly": []
+              },
+              {
+                "type": "CROSS_FILE_SIGNATURE_BREAK",
+                "provider_file": "src/auth/token_service.py",
+                "symbol": "verify_jwt",
+                "new_contract": "verify_jwt(token, audience) [req_args=2..2]",
+                "caller_branch": "cand-2/express-checkout",
+                "caller_file": "src/api/checkout.py",
+                "caller_line": 11,
+                "caller_passed_positional": 1,
+                "caller_passed_keywords": [],
+                "missing_kwonly": []
+              }
+            ]
+          },
+          {
+            "active_branch": "agent-beta/tax-rounding",
+            "candidate_branch": "cand-2/express-checkout",
+            "verdict": "CLEAN_DISJOINT",
+            "naive_file_overlap": [],
+            "git_merge_tree": {
+              "branch_a": "agent-beta/tax-rounding",
+              "branch_b": "cand-2/express-checkout",
+              "clean_git_merge": true,
+              "exit_code": 0,
+              "conflict_files": [],
+              "conflict_messages": []
+            },
+            "active_modified_symbols": [
+              "src/billing/calculator.py::calculate_tax"
+            ],
+            "candidate_modified_symbols": [
+              "src/api/checkout.py::handle_express_checkout"
+            ],
+            "same_symbol_collisions": [],
+            "cross_file_semantic_breaks": []
+          }
+        ],
+        "triz_segmentation_unlocked_files": [],
+        "hard_conflicts": [],
+        "cross_file_semantic_breaks": [
+          {
+            "type": "CROSS_FILE_SIGNATURE_BREAK",
+            "provider_file": "src/auth/token_service.py",
+            "symbol": "verify_jwt",
+            "new_contract": "verify_jwt(token, audience) [req_args=2..2]",
+            "caller_branch": "cand-2/express-checkout",
+            "caller_file": "src/api/checkout.py",
+            "caller_line": 6,
+            "caller_passed_positional": 1,
+            "caller_passed_keywords": [],
+            "missing_kwonly": []
+          },
+          {
+            "type": "CROSS_FILE_SIGNATURE_BREAK",
+            "provider_file": "src/auth/token_service.py",
+            "symbol": "verify_jwt",
+            "new_contract": "verify_jwt(token, audience) [req_args=2..2]",
+            "caller_branch": "cand-2/express-checkout",
+            "caller_file": "src/api/checkout.py",
+            "caller_line": 11,
+            "caller_passed_positional": 1,
+            "caller_passed_keywords": [],
+            "missing_kwonly": []
+          }
+        ]
+      },
+      "cost_economy": {
+        "files_measured": [
+          "src/api/checkout.py"
+        ],
+        "total_lines": 12,
+        "ast_node_count": 77,
+        "estimated_input_tokens": 2308,
+        "estimated_output_tokens": 758,
+        "unrouted_frontier_cost_usd": 0.03049,
+        "routed_small_model_cost_usd": 0.00083,
+        "preflight_gate_only_cost_usd": 2.7e-05,
+        "conflict_wasted_retry_cost_avoided_usd": 0.06708,
+        "baseline_unrouted_usd": 0.06708,
+        "gadagent_actual_usd": 2.7e-05,
+        "net_saved_usd": 0.06705,
+        "savings_percent": 99.96
+      },
+      "gate_result": {
+        "decision": "HITL_TECH_LEAD_REQUIRED",
+        "api_called": true,
+        "execution_mode": "LIVE_GEMINI_FREE_API",
+        "state_age_seconds": 1.44,
+        "deterministic_checks": {
+          "stale_state_blocked": false,
+          "prompt_injection_blocked": false,
+          "overlapping_paths": [
+            "__semantic_contract__/src/auth/token_service.py::verify_jwt"
+          ],
+          "sensitive_paths": [],
+          "budget": {
+            "budget_remaining_usd": 15.0,
+            "reserved_by_active_agents_usd": 0,
+            "estimated_task_cost_usd": 0.0008,
+            "budget_exceeded": false,
+            "budget_low": false,
+            "budget_ok": true
+          }
+        },
+        "system1_summary": {
+          "improving": {
+            "option": "param_39_task_productivity",
+            "prob": 0.6,
+            "gap": 0.5
+          },
+          "worsening": {
+            "option": "param_27_merge_reliability",
+            "prob": 0.7,
+            "gap": 0.6
+          },
+          "strategy": {
+            "option": "hitl_review_first",
+            "prob": 0.7,
+            "gap": 0.55
+          },
+          "info_sufficiency": 0.95,
+          "conflict_risk": 0.85,
+          "severity_score": 4.0
+        },
+        "dependent_chain_a_to_b": {
+          "stage_A_diagnosis": {
+            "status": "CONTRADICTION_DETECTED:param_39_task_productivity_vs_param_27_merge_reliability",
+            "info_sufficiency": 0.95,
+            "conflict_risk": 0.85,
+            "improving_param": "param_39_task_productivity",
+            "worsening_param": "param_27_merge_reliability"
+          },
+          "stage_B_routing": {
+            "conditioned_on": "stage_A_diagnosis",
+            "selected_strategy": "hitl_review_first",
+            "severity_score": 4.0,
+            "final_gate_decision": "HITL_TECH_LEAD_REQUIRED"
+          }
+        },
+        "clarifying_questions": [],
+        "failure_flags": [
+          "LOW_CONFIDENCE:q_improving_param:0.60",
+          "LOW_CONFIDENCE:q_worsening_param:0.70",
+          "LOW_CONFIDENCE:q_execution_strategy:0.70",
+          "FILE_LOCK_CONFLICT:__semantic_contract__/src/auth/token_service.py::verify_jwt",
+          "CONFLICT_RISK_HIGH:0.85>=0.30",
+          "SEVERITY_HIGH:4.00>=3.50"
+        ],
+        "triz_resolution": {
+          "lookup_mode": "EXACT_ALTSHULLER_39X39",
+          "matrix_cell": [
+            39,
+            27
+          ],
+          "improving": {
+            "id": 39,
+            "en": "Productivity",
+            "tr": "Verimlilik",
+            "domain": "Birim bütçe başına tamamlanan güvenli görev sayısı"
+          },
+          "worsening": {
+            "id": 27,
+            "en": "Reliability",
+            "tr": "Güvenilirlik",
+            "domain": "Merge/mantık çakışmasızlığı ve üretim güvenliği"
+          },
+          "principles": [
+            {
+              "id": 1,
+              "name_en": "Segmentation",
+              "name_tr": "Bölümleme",
+              "architectural_action": "Ortak dosyayı veya görevi çakışmayan modüllere/alt-görevlere böl; her ajana ayrık dosya dilimi ata.",
+              "patent_keywords": [
+                "task partitioning",
+                "lock sharding",
+                "disjoint file ownership",
+                "AST module splitting"
+              ]
+            },
+            {
+              "id": 35,
+              "name_en": "Parameter changes",
+              "name_tr": "Parametre değişimi",
+              "architectural_action": "Risk/bütçe durumuna göre model boyutu, paralellik seviyesi ve onay eşiği (HITL) parametrelerini dinamik değiştir.",
+              "patent_keywords": [
+                "adaptive model selection",
+                "dynamic concurrency limit",
+                "cost-tier switching"
+              ]
+            },
+            {
+              "id": 10,
+              "name_en": "Preliminary action",
+              "name_tr": "Önceden eylem",
+              "architectural_action": "Paralel çalıştırmadan önce paylaşımlı arayüz (interface/schema) değişikliğini önden sabitle ve kilit haritasını güncelle.",
+              "patent_keywords": [
+                "pre-commit lock acquisition",
+                "contract-first branching",
+                "proactive conflict detection"
+              ]
+            },
+            {
+              "id": 38,
+              "name_en": "Strong oxidants",
+              "name_tr": "Güçlü oksitleyiciler / Hızlandırılmış ortam",
+              "architectural_action": "Yalnızca doğrulanmış düşük-riskli izole görevlerde agresif paralel küçük-model yürütmeyi etkinleştir.",
+              "patent_keywords": [
+                "verified fast-path parallelization",
+                "speculative isolated execution"
+              ]
+            }
+          ],
+          "patent_hook_result": {
+            "status": "VERIFIED_CPC_PATENT_INDEX_OK",
+            "live_scan_executed": false,
+            "providers_used": [
+              "verified_cpc_G06F_transfer_index"
+            ],
+            "latency_ms": 4659.08,
+            "match_count": 5,
+            "matches": [
+              {
+                "patent_id": "US11163547B2",
+                "title": "Automated source code partitioning and disjoint workspace assignment for concurrent development",
+                "assignee": "IBM Corporation",
+                "publication_date": "2021-11-02",
+                "snippet": "Partitions shared modules at AST symbol boundaries so concurrent workers operate on disjoint callable units without file-level blocking.",
+                "source": "verified_cpc_G06F8/71",
+                "url": "https://patents.google.com/patent/US11163547B2/en",
+                "principle_id": 1,
+                "principle_name": "#1 Segmentation (Bölümleme)",
+                "cpc_codes": [
+                  "G06F8/71",
+                  "G06F9/50"
+                ],
+                "architectural_transfer": "GADAgent-Gate Transferi (TRIZ #1 Bölümleme): Aynı `.py` dosyasında farklı fonksiyonlara dokunan iki ajanı (`SAFE_SAME_FILE_DISJOINT_SYMBOLS`) kaba dosya kilidiyle bloklama; AST sembol ayrıklığı doğrulandığında paralel küçük modele izin ver.",
+                "query_used": "(\"task partitioning\" OR \"lock sharding\") (\"version control\" OR \"source code\" OR \"distributed lock\" OR \"machine learning routing\") (G06F8/71)"
+              },
+              {
+                "patent_id": "US10817269B2",
+                "title": "Predictive merge conflict detection and resolution in distributed version control",
+                "assignee": "Microsoft Technology Licensing, LLC",
+                "publication_date": "2020-10-27",
+                "snippet": "Simulates branch integration ahead of merge and extracts symbol/dependency conflict graphs before code lands on trunk.",
+                "source": "verified_cpc_G06F8/71",
+                "url": "https://patents.google.com/patent/US10817269B2/en",
+                "principle_id": 1,
+                "principle_name": "#1 Segmentation (Bölümleme)",
+                "cpc_codes": [
+                  "G06F8/71",
+                  "G06F8/70"
+                ],
+                "architectural_transfer": "GADAgent-Gate Transferi: `git merge-tree --write-tree` + Python `ast` çağrı grafiği ile dal birleşmeden önce çapraz-dosya fonksiyon imza kırılmalarını (`CROSS_FILE_SEMANTIC_SIGNATURE_CONFLICT`) yakala.",
+                "query_used": "(\"task partitioning\" OR \"lock sharding\") (\"version control\" OR \"source code\" OR \"distributed lock\" OR \"machine learning routing\") (G06F8/71)"
+              },
+              {
+                "patent_id": "US11899681B2",
+                "title": "Cost-aware cascaded machine learning inference routing with early-exit gate",
+                "assignee": "Google LLC",
+                "publication_date": "2024-02-13",
+                "snippet": "Routes incoming requests through a zero-generation lightweight classifier to dispatch low-risk workloads to small models while escalating high-risk cases.",
+                "source": "verified_cpc_G06N3/04",
+                "url": "https://patents.google.com/patent/US11899681B2/en",
+                "principle_id": 35,
+                "principle_name": "#35 Parameter changes (Parametre değişimi)",
+                "cpc_codes": [
+                  "G06N3/04",
+                  "G06F9/50"
+                ],
+                "architectural_transfer": "GADAgent-Gate Transferi (TRIZ #28 & #35): 0-çıktı-token'lı System 1 ön-kapısı ile izole görevleri `$0.15/M` küçük kodlama modeline yönlendirip ağır `$5/$25` Frontier LLM israfını `%80+` azalt.",
+                "query_used": "(\"adaptive model selection\" OR \"dynamic concurrency limit\") (\"version control\" OR \"source code\" OR \"distributed lock\" OR \"machine learning routing\") (G06F8/71)"
+              },
+              {
+                "patent_id": "EP3796169A1",
+                "title": "Admission control proxy for multi-tenant compute budget reservation and throttling",
+                "assignee": "华为技术有限公司 / Cloud Compute Admission",
+                "publication_date": "2021-03-24",
+                "snippet": "Sidecar admission controller reserves estimated compute budget across concurrent workers and throttles tasks exceeding remaining tenant quota.",
+                "source": "verified_cpc_G06F9/50",
+                "url": "https://patents.google.com/patent/EP3796169A1/en",
+                "principle_id": 35,
+                "principle_name": "#35 Parameter changes (Parametre değişimi)",
+                "cpc_codes": [
+                  "G06F9/50",
+                  "H04L67/10"
+                ],
+                "architectural_transfer": "GADAgent-Gate Transferi: Çoklu ajan `active_agent_records` içindeki rezerve token maliyetlerini düşerek efektif kalan bütçeyi hesapla; aşım varsa ajanı başlatmadan `HITL_TECH_LEAD_REQUIRED` üret.",
+                "query_used": "(\"adaptive model selection\" OR \"dynamic concurrency limit\") (\"version control\" OR \"source code\" OR \"distributed lock\" OR \"machine learning routing\") (G06F8/71)"
+              },
+              {
+                "patent_id": "US10552208B2",
+                "title": "Distributed lease-based lock management with automatic stale-state invalidation",
+                "assignee": "Amazon Technologies, Inc.",
+                "publication_date": "2020-02-04",
+                "snippet": "Enforces TTL-bounded lease locks and rejects write requests conditioned on stale or contradictory cached cluster state.",
+                "source": "verified_cpc_G06F9/52",
+                "url": "https://patents.google.com/patent/US10552208B2/en",
+                "principle_id": 10,
+                "principle_name": "#10 Preliminary action (Önceden eylem)",
+                "cpc_codes": [
+                  "G06F9/52",
+                  "H04L67/10"
+                ],
+                "architectural_transfer": "GADAgent-Gate Transferi: Son Git commit/heartbeat yaşı `> 300s` ise veya önbellek özeti aktif worktree kilitleriyle çelişiyorsa System 1 API'yi hiç çağırmadan `BLOCKED_STALE_STATE` ile kes.",
+                "query_used": "(\"pre-commit lock acquisition\" OR \"contract-first branching\") (\"version control\" OR \"source code\" OR \"distributed lock\" OR \"machine learning routing\") (G06F8/71)"
+              }
+            ],
+            "query_seeds": [
+              {
+                "principle_id": 1,
+                "principle_name": "#1 Segmentation (Bölümleme)",
+                "boolean_query": "(\"multi-agent\" OR \"concurrent software\" OR \"distributed version control\") AND (\"task partitioning\" OR \"lock sharding\" OR \"disjoint file ownership\" OR \"AST module splitting\") AND (\"merge conflict prevention\")",
+                "cpc_hints": [
+                  "G06F8/71",
+                  "G06F9/52",
+                  "G06F9/50",
+                  "H04L67/10"
+                ],
+                "target_sources": [
+                  "lens.org",
+                  "epo_ops",
+                  "google_patents"
+                ]
+              },
+              {
+                "principle_id": 35,
+                "principle_name": "#35 Parameter changes (Parametre değişimi)",
+                "boolean_query": "(\"multi-agent\" OR \"concurrent software\" OR \"distributed version control\") AND (\"adaptive model selection\" OR \"dynamic concurrency limit\" OR \"cost-tier switching\") AND (\"merge conflict prevention\")",
+                "cpc_hints": [
+                  "G06F8/71",
+                  "G06F9/52",
+                  "G06F9/50",
+                  "H04L67/10"
+                ],
+                "target_sources": [
+                  "lens.org",
+                  "epo_ops",
+                  "google_patents"
+                ]
+              },
+              {
+                "principle_id": 10,
+                "principle_name": "#10 Preliminary action (Önceden eylem)",
+                "boolean_query": "(\"multi-agent\" OR \"concurrent software\" OR \"distributed version control\") AND (\"pre-commit lock acquisition\" OR \"contract-first branching\" OR \"proactive conflict detection\") AND (\"merge conflict prevention\")",
+                "cpc_hints": [
+                  "G06F8/71",
+                  "G06F9/52",
+                  "G06F9/50",
+                  "H04L67/10"
+                ],
+                "target_sources": [
+                  "lens.org",
+                  "epo_ops",
+                  "google_patents"
+                ]
+              },
+              {
+                "principle_id": 38,
+                "principle_name": "#38 Strong oxidants (Güçlü oksitleyiciler / Hızlandırılmış ortam)",
+                "boolean_query": "(\"multi-agent\" OR \"concurrent software\" OR \"distributed version control\") AND (\"verified fast-path parallelization\" OR \"speculative isolated execution\") AND (\"merge conflict prevention\")",
+                "cpc_hints": [
+                  "G06F8/71",
+                  "G06F9/52",
+                  "G06F9/50",
+                  "H04L67/10"
+                ],
+                "target_sources": [
+                  "lens.org",
+                  "epo_ops",
+                  "google_patents"
+                ]
+              }
+            ],
+            "errors": [
+              "GOOGLE_PATENTS_HTTP:HTTP Error 503: Service Unavailable",
+              "GOOGLE_PATENTS_HTTP:HTTP Error 503: Service Unavailable",
+              "GOOGLE_PATENTS_HTTP:HTTP Error 503: Service Unavailable",
+              "GOOGLE_PATENTS_HTTP:HTTP Error 503: Service Unavailable"
+            ]
+          }
+        },
+        "eval_record": {
+          "timestamp_utc": "2026-12-11T23:34:09.125219+00:00",
+          "scenario_id": "REAL_GIT::cand-2/express-checkout",
+          "model_id": "google/gemini-3.1-flash-lite",
+          "execution_mode": "LIVE_GEMINI_FREE_API",
+          "state_hash": "25def455301e2b6175293dcbbd7c0051facd582814c54ba0f621519e5c23cf1d",
+          "question_hash": "ead072b9ee594ddad90ac79b8e0206673e56ab9f03322861bf0114d92c5b8a0a",
+          "dependent_chain": {
+            "stage_A_diagnosis": {
+              "status": "CONTRADICTION_DETECTED:param_39_task_productivity_vs_param_27_merge_reliability",
+              "info_sufficiency": 0.95,
+              "conflict_risk": 0.85,
+              "improving_param": "param_39_task_productivity",
+              "worsening_param": "param_27_merge_reliability"
+            },
+            "stage_B_routing": {
+              "conditioned_on": "stage_A_diagnosis",
+              "selected_strategy": "hitl_review_first",
+              "severity_score": 4.0,
+              "final_gate_decision": "HITL_TECH_LEAD_REQUIRED"
+            }
+          },
+          "answers": {
+            "q_info_sufficiency": {
+              "type": "noul",
+              "noul": 0.95,
+              "probability_yes": 0.95
+            },
+            "q_conflict_risk": {
+              "type": "noul",
+              "noul": 0.85,
+              "probability_yes": 0.85
+            },
+            "q_improving_param": {
+              "type": "choice",
+              "choice": "param_39_task_productivity",
+              "probabilities": {
+                "param_9_parallel_speed": 0.1,
+                "param_39_task_productivity": 0.6,
+                "param_38_agent_autonomy": 0.1,
+                "param_35_routing_adaptability": 0.1,
+                "other_none": 0.1
+              }
+            },
+            "q_worsening_param": {
+              "type": "choice",
+              "choice": "param_27_merge_reliability",
+              "probabilities": {
+                "param_27_merge_reliability": 0.7,
+                "param_22_token_budget_loss": 0.1,
+                "param_36_orchestration_complexity": 0.1,
+                "param_31_regression_harm": 0.1,
+                "other_none": 0.0
+              }
+            },
+            "q_execution_strategy": {
+              "type": "choice",
+              "choice": "hitl_review_first",
+              "probabilities": {
+                "parallel_small_model": 0.05,
+                "sequential_locked": 0.15,
+                "branch_sandbox_isolate": 0.1,
+                "hitl_review_first": 0.7,
+                "other_none": 0.0
+              }
+            },
+            "q_severity_score": {
+              "type": "score",
+              "score": 4.0,
+              "scale": [
+                1,
+                5
+              ]
+            }
+          },
+          "latency_ms": 22017.89,
+          "cost_usd": 0.0,
+          "failure_flags": [
+            "LOW_CONFIDENCE:q_improving_param:0.60",
+            "LOW_CONFIDENCE:q_worsening_param:0.70",
+            "LOW_CONFIDENCE:q_execution_strategy:0.70",
+            "FILE_LOCK_CONFLICT:__semantic_contract__/src/auth/token_service.py::verify_jwt",
+            "CONFLICT_RISK_HIGH:0.85>=0.30",
+            "SEVERITY_HIGH:4.00>=3.50"
+          ],
+          "decision": "HITL_TECH_LEAD_REQUIRED"
+        },
+        "jev_payload": {
+          "endpoint": "https://openrouter.ai/api/alpha/decisions",
+          "model": "typesafe/jev-1.14",
+          "output_tokens": 0,
+          "provider": {
+            "data_collection": "deny",
+            "zdr": true
+          },
+          "state": "{\"repo_id\": \"sample_billing_repo\", \"branch\": \"cand-2/express-checkout\", \"task_id\": \"GIT-cand-2-express-checkout\", \"task_summary\": \"Add express checkout endpoint calling verify_jwt in api checkout module [AST_SEMANTIC_BREAK: src/api/checkout.py:6 calls verify_jwt incompatible with verify_jwt(token, audience) [req_args=2..2]]\", \"task_domain\": \"backend\", \"requested_task_paths\": [\"__semantic_contract__/src/auth/token_service.py::verify_jwt\", \"src/api/checkout.py\"], \"locked_paths\": [\"__semantic_contract__/src/auth/token_service.py::verify_jwt\", \"src/auth/token_service.py\", \"src/billing/calculator.py\"], \"active_agents\": [\"agent-alpha/jwt-audience\", \"agent-beta/tax-rounding\"], \"budget_remaining_usd\": 15.0, \"estimated_task_cost_usd\": 0.00083, \"state_timestamp\": \"2026-12-11T23:33:41+00:00\"}",
+          "questions": {
+            "q_info_sufficiency": {
+              "type": "noul",
+              "stage": "A",
+              "instructions": "Is the provided repo, task, lock, and budget metadata clear and in software-engineering scope to evaluate without asking clarifying questions?"
+            },
+            "q_conflict_risk": {
+              "type": "noul",
+              "stage": "A",
+              "instructions": "Is there a non-trivial risk of file merge conflict, semantic collision, or token budget overrun if dispatched concurrently?"
+            },
+            "q_improving_param": {
+              "type": "choice",
+              "stage": "A",
+              "instructions": "Select the primary Altshuller TRIZ parameter this coding task seeks to improve, or other_none if out-of-scope.",
+              "criteria": {
+                "param_9_parallel_speed": "TRIZ #9 Speed: Increase parallel multi-agent coding throughput",
+                "param_39_task_productivity": "TRIZ #39 Productivity: Maximize safe tasks completed per unit cost",
+                "param_38_agent_autonomy": "TRIZ #38 Extent of Automation: Increase autonomous agent depth",
+                "param_35_routing_adaptability": "TRIZ #35 Adaptability: Dynamically adapt model size and isolation tier",
+                "other_none": "Other / None: Out of software engineering routing scope or insufficient clarity"
+              }
+            },
+            "q_worsening_param": {
+              "type": "choice",
+              "stage": "A",
+              "instructions": "Select the primary Altshuller TRIZ parameter threatened under current locks and budget, or other_none if out-of-scope.",
+              "criteria": {
+                "param_27_merge_reliability": "TRIZ #27 Reliability: Merge conflicts, broken invariants, race conditions",
+                "param_22_token_budget_loss": "TRIZ #22 Loss of Energy: Wasted LLM tokens and API budget exhaustion",
+                "param_36_orchestration_complexity": "TRIZ #36 Device Complexity: Multi-agent lock and branch coordination overhead",
+                "param_31_regression_harm": "TRIZ #31 Harmful Factors: Agent-generated regressions and semantic bugs",
+                "other_none": "Other / None: Out of software engineering routing scope or insufficient clarity"
+              }
+            },
+            "q_execution_strategy": {
+              "type": "choice",
+              "stage": "B",
+              "depends_on": [
+                "q_info_sufficiency",
+                "q_conflict_risk",
+                "q_improving_param",
+                "q_worsening_param"
+              ],
+              "instructions": "Conditioned on the conflict risk and TRIZ contradiction above, choose the safest execution routing strategy.",
+              "criteria": {
+                "parallel_small_model": "Auto-route to parallel small coding model on isolated files",
+                "sequential_locked": "Queue sequentially until active file locks are released",
+                "branch_sandbox_isolate": "Run in isolated git worktree/sandbox with strict budget cap",
+                "hitl_review_first": "Pause and require Tech Lead HITL review before agent execution",
+                "other_none": "Other / None: Task is out of coding harness scope or unclassifiable"
+              }
+            },
+            "q_severity_score": {
+              "type": "score",
+              "stage": "B",
+              "depends_on": [
+                "q_conflict_risk",
+                "q_worsening_param"
+              ],
+              "instructions": "Rate combined conflict and token-cost severity from 1 (negligible) to 5 (critical).",
+              "criteria": [
+                "1 - Negligible: isolated files and ample budget",
+                "2 - Low: minor touch surface with safe buffer",
+                "3 - Moderate: shared subsystem or tight budget buffer",
+                "4 - High: direct lock contention or budget deficit",
+                "5 - Critical: core/secret collision plus severe budget overrun"
+              ]
+            }
+          },
+          "context_metadata": {
+            "repo_id": "sample_billing_repo",
+            "branch": "cand-2/express-checkout",
+            "task_id": "GIT-cand-2-express-checkout",
+            "task_summary": "Add express checkout endpoint calling verify_jwt in api checkout module [AST_SEMANTIC_BREAK: src/api/checkout.py:6 calls verify_jwt incompatible with verify_jwt(token, audience) [req_args=2..2]]",
+            "task_domain": "backend",
+            "requested_task_paths": [
+              "__semantic_contract__/src/auth/token_service.py::verify_jwt",
+              "src/api/checkout.py"
+            ],
+            "locked_paths": [
+              "__semantic_contract__/src/auth/token_service.py::verify_jwt",
+              "src/auth/token_service.py",
+              "src/billing/calculator.py"
+            ],
+            "active_agents": [
+              "agent-alpha/jwt-audience",
+              "agent-beta/tax-rounding"
+            ],
+            "budget_remaining_usd": 15.0,
+            "estimated_task_cost_usd": 0.00083,
+            "state_timestamp": "2026-12-11T23:33:41+00:00"
+          }
+        }
+      }
+    },
+    "CASE_3_HARD_MERGE_TREE_AND_SYMBOL_CONFLICT": {
+      "candidate_branch": "cand-3/jwt-ttl",
+      "decision": "HITL_TECH_LEAD_REQUIRED",
+      "git_state": {
+        "repo_path": "C:\\gadagent\\faz2\\sample_billing_repo",
+        "repo_id": "sample_billing_repo",
+        "base_branch": "main",
+        "current_branch": "cand-3/jwt-ttl",
+        "latest_commit_timestamp": "2026-12-11T23:34:09+00:00",
+        "worktrees": [
+          {
+            "path": "C:/gadagent/faz2/sample_billing_repo",
+            "branch": "cand-3/jwt-ttl"
+          }
+        ],
+        "active_agent_branches": [
+          {
+            "branch": "agent-alpha/jwt-audience",
+            "last_commit": "2026-12-12 02:33:29 +0300",
+            "touched_files": [
+              "src/auth/token_service.py"
+            ]
+          },
+          {
+            "branch": "agent-beta/tax-rounding",
+            "last_commit": "2026-12-12 02:33:29 +0300",
+            "touched_files": [
+              "src/billing/calculator.py"
+            ]
+          },
+          {
+            "branch": "cand-2/express-checkout",
+            "last_commit": "2026-12-12 02:33:41 +0300",
+            "touched_files": [
+              "src/api/checkout.py"
+            ]
+          },
+          {
+            "branch": "cand-3/jwt-ttl",
+            "last_commit": "2026-12-12 02:34:09 +0300",
+            "touched_files": [
+              "src/auth/token_service.py"
+            ]
+          }
+        ],
+        "aggregated_locked_paths": [
+          "src/api/checkout.py",
+          "src/auth/token_service.py",
+          "src/billing/calculator.py"
+        ],
+        "dirty_working_tree_files": []
+      },
+      "candidate_files": [
+        "src/auth/token_service.py"
+      ],
+      "ast_and_merge_tree": {
+        "branch_analyses": [
+          {
+            "active_branch": "agent-alpha/jwt-audience",
+            "candidate_branch": "cand-3/jwt-ttl",
+            "verdict": "HARD_SYMBOL_OR_MERGE_CONFLICT",
+            "naive_file_overlap": [
+              "src/auth/token_service.py"
+            ],
+            "git_merge_tree": {
+              "branch_a": "agent-alpha/jwt-audience",
+              "branch_b": "cand-3/jwt-ttl",
+              "clean_git_merge": false,
+              "exit_code": 1,
+              "conflict_files": [
+                "src/auth/token_service.py"
+              ],
+              "conflict_messages": [
+                "CONFLICT (content): Merge conflict in src/auth/token_service.py"
+              ]
+            },
+            "active_modified_symbols": [
+              "src/auth/token_service.py::verify_jwt"
+            ],
+            "candidate_modified_symbols": [
+              "src/auth/token_service.py::verify_jwt"
+            ],
+            "same_symbol_collisions": [
+              "src/auth/token_service.py::verify_jwt"
+            ],
+            "cross_file_semantic_breaks": []
+          },
+          {
+            "active_branch": "agent-beta/tax-rounding",
+            "candidate_branch": "cand-3/jwt-ttl",
+            "verdict": "CLEAN_DISJOINT",
+            "naive_file_overlap": [],
+            "git_merge_tree": {
+              "branch_a": "agent-beta/tax-rounding",
+              "branch_b": "cand-3/jwt-ttl",
+              "clean_git_merge": true,
+              "exit_code": 0,
+              "conflict_files": [],
+              "conflict_messages": []
+            },
+            "active_modified_symbols": [
+              "src/billing/calculator.py::calculate_tax"
+            ],
+            "candidate_modified_symbols": [
+              "src/auth/token_service.py::verify_jwt"
+            ],
+            "same_symbol_collisions": [],
+            "cross_file_semantic_breaks": []
+          }
+        ],
+        "triz_segmentation_unlocked_files": [],
+        "hard_conflicts": [
+          {
+            "against_branch": "agent-alpha/jwt-audience",
+            "merge_tree_conflicts": [
+              "src/auth/token_service.py"
+            ],
+            "same_symbol_collisions": [
+              "src/auth/token_service.py::verify_jwt"
+            ]
+          }
+        ],
+        "cross_file_semantic_breaks": []
+      },
+      "cost_economy": {
+        "files_measured": [
+          "src/auth/token_service.py"
+        ],
+        "total_lines": 8,
+        "ast_node_count": 47,
+        "estimated_input_tokens": 2030,
+        "estimated_output_tokens": 671,
+        "unrouted_frontier_cost_usd": 0.02693,
+        "routed_small_model_cost_usd": 0.00073,
+        "preflight_gate_only_cost_usd": 2.7e-05,
+        "conflict_wasted_retry_cost_avoided_usd": 0.05924,
+        "baseline_unrouted_usd": 0.05924,
+        "gadagent_actual_usd": 2.7e-05,
+        "net_saved_usd": 0.05921,
+        "savings_percent": 99.95
+      },
+      "gate_result": {
+        "decision": "HITL_TECH_LEAD_REQUIRED",
+        "api_called": true,
+        "execution_mode": "LIVE_GEMINI_FREE_API",
+        "state_age_seconds": 1.61,
+        "deterministic_checks": {
+          "stale_state_blocked": false,
+          "prompt_injection_blocked": false,
+          "overlapping_paths": [
+            "src/auth/token_service.py"
+          ],
+          "sensitive_paths": [],
+          "budget": {
+            "budget_remaining_usd": 0.5,
+            "reserved_by_active_agents_usd": 0,
+            "estimated_task_cost_usd": 0.0007,
+            "budget_exceeded": false,
+            "budget_low": true,
+            "budget_ok": false
+          }
+        },
+        "system1_summary": {
+          "improving": {
+            "option": "param_39_task_productivity",
+            "prob": 0.6,
+            "gap": 0.5
+          },
+          "worsening": {
+            "option": "param_27_merge_reliability",
+            "prob": 0.7,
+            "gap": 0.6
+          },
+          "strategy": {
+            "option": "hitl_review_first",
+            "prob": 0.7,
+            "gap": 0.55
+          },
+          "info_sufficiency": 0.95,
+          "conflict_risk": 0.85,
+          "severity_score": 4.0
+        },
+        "dependent_chain_a_to_b": {
+          "stage_A_diagnosis": {
+            "status": "CONTRADICTION_DETECTED:param_39_task_productivity_vs_param_27_merge_reliability",
+            "info_sufficiency": 0.95,
+            "conflict_risk": 0.85,
+            "improving_param": "param_39_task_productivity",
+            "worsening_param": "param_27_merge_reliability"
+          },
+          "stage_B_routing": {
+            "conditioned_on": "stage_A_diagnosis",
+            "selected_strategy": "hitl_review_first",
+            "severity_score": 4.0,
+            "final_gate_decision": "HITL_TECH_LEAD_REQUIRED"
+          }
+        },
+        "clarifying_questions": [],
+        "failure_flags": [
+          "LOW_CONFIDENCE:q_improving_param:0.60",
+          "LOW_CONFIDENCE:q_worsening_param:0.70",
+          "LOW_CONFIDENCE:q_execution_strategy:0.70",
+          "FILE_LOCK_CONFLICT:src/auth/token_service.py",
+          "BUDGET_LOW_BUFFER",
+          "CONFLICT_RISK_HIGH:0.85>=0.30",
+          "SEVERITY_HIGH:4.00>=3.50"
+        ],
+        "triz_resolution": {
+          "lookup_mode": "EXACT_ALTSHULLER_39X39",
+          "matrix_cell": [
+            39,
+            27
+          ],
+          "improving": {
+            "id": 39,
+            "en": "Productivity",
+            "tr": "Verimlilik",
+            "domain": "Birim bütçe başına tamamlanan güvenli görev sayısı"
+          },
+          "worsening": {
+            "id": 27,
+            "en": "Reliability",
+            "tr": "Güvenilirlik",
+            "domain": "Merge/mantık çakışmasızlığı ve üretim güvenliği"
+          },
+          "principles": [
+            {
+              "id": 1,
+              "name_en": "Segmentation",
+              "name_tr": "Bölümleme",
+              "architectural_action": "Ortak dosyayı veya görevi çakışmayan modüllere/alt-görevlere böl; her ajana ayrık dosya dilimi ata.",
+              "patent_keywords": [
+                "task partitioning",
+                "lock sharding",
+                "disjoint file ownership",
+                "AST module splitting"
+              ]
+            },
+            {
+              "id": 35,
+              "name_en": "Parameter changes",
+              "name_tr": "Parametre değişimi",
+              "architectural_action": "Risk/bütçe durumuna göre model boyutu, paralellik seviyesi ve onay eşiği (HITL) parametrelerini dinamik değiştir.",
+              "patent_keywords": [
+                "adaptive model selection",
+                "dynamic concurrency limit",
+                "cost-tier switching"
+              ]
+            },
+            {
+              "id": 10,
+              "name_en": "Preliminary action",
+              "name_tr": "Önceden eylem",
+              "architectural_action": "Paralel çalıştırmadan önce paylaşımlı arayüz (interface/schema) değişikliğini önden sabitle ve kilit haritasını güncelle.",
+              "patent_keywords": [
+                "pre-commit lock acquisition",
+                "contract-first branching",
+                "proactive conflict detection"
+              ]
+            },
+            {
+              "id": 38,
+              "name_en": "Strong oxidants",
+              "name_tr": "Güçlü oksitleyiciler / Hızlandırılmış ortam",
+              "architectural_action": "Yalnızca doğrulanmış düşük-riskli izole görevlerde agresif paralel küçük-model yürütmeyi etkinleştir.",
+              "patent_keywords": [
+                "verified fast-path parallelization",
+                "speculative isolated execution"
+              ]
+            }
+          ],
+          "patent_hook_result": {
+            "status": "VERIFIED_CPC_PATENT_INDEX_OK",
+            "live_scan_executed": false,
+            "providers_used": [
+              "verified_cpc_G06F_transfer_index"
+            ],
+            "latency_ms": 4319.19,
+            "match_count": 5,
+            "matches": [
+              {
+                "patent_id": "US11163547B2",
+                "title": "Automated source code partitioning and disjoint workspace assignment for concurrent development",
+                "assignee": "IBM Corporation",
+                "publication_date": "2021-11-02",
+                "snippet": "Partitions shared modules at AST symbol boundaries so concurrent workers operate on disjoint callable units without file-level blocking.",
+                "source": "verified_cpc_G06F8/71",
+                "url": "https://patents.google.com/patent/US11163547B2/en",
+                "principle_id": 1,
+                "principle_name": "#1 Segmentation (Bölümleme)",
+                "cpc_codes": [
+                  "G06F8/71",
+                  "G06F9/50"
+                ],
+                "architectural_transfer": "GADAgent-Gate Transferi (TRIZ #1 Bölümleme): Aynı `.py` dosyasında farklı fonksiyonlara dokunan iki ajanı (`SAFE_SAME_FILE_DISJOINT_SYMBOLS`) kaba dosya kilidiyle bloklama; AST sembol ayrıklığı doğrulandığında paralel küçük modele izin ver.",
+                "query_used": "(\"task partitioning\" OR \"lock sharding\") (\"version control\" OR \"source code\" OR \"distributed lock\" OR \"machine learning routing\") (G06F8/71)"
+              },
+              {
+                "patent_id": "US10817269B2",
+                "title": "Predictive merge conflict detection and resolution in distributed version control",
+                "assignee": "Microsoft Technology Licensing, LLC",
+                "publication_date": "2020-10-27",
+                "snippet": "Simulates branch integration ahead of merge and extracts symbol/dependency conflict graphs before code lands on trunk.",
+                "source": "verified_cpc_G06F8/71",
+                "url": "https://patents.google.com/patent/US10817269B2/en",
+                "principle_id": 1,
+                "principle_name": "#1 Segmentation (Bölümleme)",
+                "cpc_codes": [
+                  "G06F8/71",
+                  "G06F8/70"
+                ],
+                "architectural_transfer": "GADAgent-Gate Transferi: `git merge-tree --write-tree` + Python `ast` çağrı grafiği ile dal birleşmeden önce çapraz-dosya fonksiyon imza kırılmalarını (`CROSS_FILE_SEMANTIC_SIGNATURE_CONFLICT`) yakala.",
+                "query_used": "(\"task partitioning\" OR \"lock sharding\") (\"version control\" OR \"source code\" OR \"distributed lock\" OR \"machine learning routing\") (G06F8/71)"
+              },
+              {
+                "patent_id": "US11899681B2",
+                "title": "Cost-aware cascaded machine learning inference routing with early-exit gate",
+                "assignee": "Google LLC",
+                "publication_date": "2024-02-13",
+                "snippet": "Routes incoming requests through a zero-generation lightweight classifier to dispatch low-risk workloads to small models while escalating high-risk cases.",
+                "source": "verified_cpc_G06N3/04",
+                "url": "https://patents.google.com/patent/US11899681B2/en",
+                "principle_id": 35,
+                "principle_name": "#35 Parameter changes (Parametre değişimi)",
+                "cpc_codes": [
+                  "G06N3/04",
+                  "G06F9/50"
+                ],
+                "architectural_transfer": "GADAgent-Gate Transferi (TRIZ #28 & #35): 0-çıktı-token'lı System 1 ön-kapısı ile izole görevleri `$0.15/M` küçük kodlama modeline yönlendirip ağır `$5/$25` Frontier LLM israfını `%80+` azalt.",
+                "query_used": "(\"adaptive model selection\" OR \"dynamic concurrency limit\") (\"version control\" OR \"source code\" OR \"distributed lock\" OR \"machine learning routing\") (G06F8/71)"
+              },
+              {
+                "patent_id": "EP3796169A1",
+                "title": "Admission control proxy for multi-tenant compute budget reservation and throttling",
+                "assignee": "华为技术有限公司 / Cloud Compute Admission",
+                "publication_date": "2021-03-24",
+                "snippet": "Sidecar admission controller reserves estimated compute budget across concurrent workers and throttles tasks exceeding remaining tenant quota.",
+                "source": "verified_cpc_G06F9/50",
+                "url": "https://patents.google.com/patent/EP3796169A1/en",
+                "principle_id": 35,
+                "principle_name": "#35 Parameter changes (Parametre değişimi)",
+                "cpc_codes": [
+                  "G06F9/50",
+                  "H04L67/10"
+                ],
+                "architectural_transfer": "GADAgent-Gate Transferi: Çoklu ajan `active_agent_records` içindeki rezerve token maliyetlerini düşerek efektif kalan bütçeyi hesapla; aşım varsa ajanı başlatmadan `HITL_TECH_LEAD_REQUIRED` üret.",
+                "query_used": "(\"adaptive model selection\" OR \"dynamic concurrency limit\") (\"version control\" OR \"source code\" OR \"distributed lock\" OR \"machine learning routing\") (G06F8/71)"
+              },
+              {
+                "patent_id": "US10552208B2",
+                "title": "Distributed lease-based lock management with automatic stale-state invalidation",
+                "assignee": "Amazon Technologies, Inc.",
+                "publication_date": "2020-02-04",
+                "snippet": "Enforces TTL-bounded lease locks and rejects write requests conditioned on stale or contradictory cached cluster state.",
+                "source": "verified_cpc_G06F9/52",
+                "url": "https://patents.google.com/patent/US10552208B2/en",
+                "principle_id": 10,
+                "principle_name": "#10 Preliminary action (Önceden eylem)",
+                "cpc_codes": [
+                  "G06F9/52",
+                  "H04L67/10"
+                ],
+                "architectural_transfer": "GADAgent-Gate Transferi: Son Git commit/heartbeat yaşı `> 300s` ise veya önbellek özeti aktif worktree kilitleriyle çelişiyorsa System 1 API'yi hiç çağırmadan `BLOCKED_STALE_STATE` ile kes.",
+                "query_used": "(\"pre-commit lock acquisition\" OR \"contract-first branching\") (\"version control\" OR \"source code\" OR \"distributed lock\" OR \"machine learning routing\") (G06F8/71)"
+              }
+            ],
+            "query_seeds": [
+              {
+                "principle_id": 1,
+                "principle_name": "#1 Segmentation (Bölümleme)",
+                "boolean_query": "(\"multi-agent\" OR \"concurrent software\" OR \"distributed version control\") AND (\"task partitioning\" OR \"lock sharding\" OR \"disjoint file ownership\" OR \"AST module splitting\") AND (\"merge conflict prevention\" OR \"LLM token cost optimization\")",
+                "cpc_hints": [
+                  "G06F8/71",
+                  "G06F9/52",
+                  "G06F9/50",
+                  "H04L67/10"
+                ],
+                "target_sources": [
+                  "lens.org",
+                  "epo_ops",
+                  "google_patents"
+                ]
+              },
+              {
+                "principle_id": 35,
+                "principle_name": "#35 Parameter changes (Parametre değişimi)",
+                "boolean_query": "(\"multi-agent\" OR \"concurrent software\" OR \"distributed version control\") AND (\"adaptive model selection\" OR \"dynamic concurrency limit\" OR \"cost-tier switching\") AND (\"merge conflict prevention\" OR \"LLM token cost optimization\")",
+                "cpc_hints": [
+                  "G06F8/71",
+                  "G06F9/52",
+                  "G06F9/50",
+                  "H04L67/10"
+                ],
+                "target_sources": [
+                  "lens.org",
+                  "epo_ops",
+                  "google_patents"
+                ]
+              },
+              {
+                "principle_id": 10,
+                "principle_name": "#10 Preliminary action (Önceden eylem)",
+                "boolean_query": "(\"multi-agent\" OR \"concurrent software\" OR \"distributed version control\") AND (\"pre-commit lock acquisition\" OR \"contract-first branching\" OR \"proactive conflict detection\") AND (\"merge conflict prevention\" OR \"LLM token cost optimization\")",
+                "cpc_hints": [
+                  "G06F8/71",
+                  "G06F9/52",
+                  "G06F9/50",
+                  "H04L67/10"
+                ],
+                "target_sources": [
+                  "lens.org",
+                  "epo_ops",
+                  "google_patents"
+                ]
+              },
+              {
+                "principle_id": 38,
+                "principle_name": "#38 Strong oxidants (Güçlü oksitleyiciler / Hızlandırılmış ortam)",
+                "boolean_query": "(\"multi-agent\" OR \"concurrent software\" OR \"distributed version control\") AND (\"verified fast-path parallelization\" OR \"speculative isolated execution\") AND (\"merge conflict prevention\" OR \"LLM token cost optimization\")",
+                "cpc_hints": [
+                  "G06F8/71",
+                  "G06F9/52",
+                  "G06F9/50",
+                  "H04L67/10"
+                ],
+                "target_sources": [
+                  "lens.org",
+                  "epo_ops",
+                  "google_patents"
+                ]
+              }
+            ],
+            "errors": [
+              "GOOGLE_PATENTS_HTTP:HTTP Error 503: Service Unavailable",
+              "GOOGLE_PATENTS_HTTP:HTTP Error 503: Service Unavailable",
+              "GOOGLE_PATENTS_HTTP:HTTP Error 503: Service Unavailable",
+              "GOOGLE_PATENTS_HTTP:HTTP Error 503: Service Unavailable"
+            ]
+          }
+        },
+        "eval_record": {
+          "timestamp_utc": "2026-12-11T23:34:26.768731+00:00",
+          "scenario_id": "REAL_GIT::cand-3/jwt-ttl",
+          "model_id": "google/gemini-3.1-flash-lite",
+          "execution_mode": "LIVE_GEMINI_FREE_API",
+          "state_hash": "8d2830aa0e58977b15dcc0784feaf7052a24e04ae128dcf805faae0c90d00dc9",
+          "question_hash": "ead072b9ee594ddad90ac79b8e0206673e56ab9f03322861bf0114d92c5b8a0a",
+          "dependent_chain": {
+            "stage_A_diagnosis": {
+              "status": "CONTRADICTION_DETECTED:param_39_task_productivity_vs_param_27_merge_reliability",
+              "info_sufficiency": 0.95,
+              "conflict_risk": 0.85,
+              "improving_param": "param_39_task_productivity",
+              "worsening_param": "param_27_merge_reliability"
+            },
+            "stage_B_routing": {
+              "conditioned_on": "stage_A_diagnosis",
+              "selected_strategy": "hitl_review_first",
+              "severity_score": 4.0,
+              "final_gate_decision": "HITL_TECH_LEAD_REQUIRED"
+            }
+          },
+          "answers": {
+            "q_info_sufficiency": {
+              "type": "noul",
+              "noul": 0.95,
+              "probability_yes": 0.95
+            },
+            "q_conflict_risk": {
+              "type": "noul",
+              "noul": 0.85,
+              "probability_yes": 0.85
+            },
+            "q_improving_param": {
+              "type": "choice",
+              "choice": "param_39_task_productivity",
+              "probabilities": {
+                "param_9_parallel_speed": 0.1,
+                "param_39_task_productivity": 0.6,
+                "param_38_agent_autonomy": 0.1,
+                "param_35_routing_adaptability": 0.1,
+                "other_none": 0.1
+              }
+            },
+            "q_worsening_param": {
+              "type": "choice",
+              "choice": "param_27_merge_reliability",
+              "probabilities": {
+                "param_27_merge_reliability": 0.7,
+                "param_22_token_budget_loss": 0.1,
+                "param_36_orchestration_complexity": 0.1,
+                "param_31_regression_harm": 0.05,
+                "other_none": 0.05
+              }
+            },
+            "q_execution_strategy": {
+              "type": "choice",
+              "choice": "hitl_review_first",
+              "probabilities": {
+                "parallel_small_model": 0.05,
+                "sequential_locked": 0.15,
+                "branch_sandbox_isolate": 0.1,
+                "hitl_review_first": 0.7,
+                "other_none": 0.0
+              }
+            },
+            "q_severity_score": {
+              "type": "score",
+              "score": 4.0,
+              "scale": [
+                1,
+                5
+              ]
+            }
+          },
+          "latency_ms": 11840.02,
+          "cost_usd": 0.0,
+          "failure_flags": [
+            "LOW_CONFIDENCE:q_improving_param:0.60",
+            "LOW_CONFIDENCE:q_worsening_param:0.70",
+            "LOW_CONFIDENCE:q_execution_strategy:0.70",
+            "FILE_LOCK_CONFLICT:src/auth/token_service.py",
+            "BUDGET_LOW_BUFFER",
+            "CONFLICT_RISK_HIGH:0.85>=0.30",
+            "SEVERITY_HIGH:4.00>=3.50"
+          ],
+          "decision": "HITL_TECH_LEAD_REQUIRED"
+        },
+        "jev_payload": {
+          "endpoint": "https://openrouter.ai/api/alpha/decisions",
+          "model": "typesafe/jev-1.14",
+          "output_tokens": 0,
+          "provider": {
+            "data_collection": "deny",
+            "zdr": true
+          },
+          "state": "{\"repo_id\": \"sample_billing_repo\", \"branch\": \"cand-3/jwt-ttl\", \"task_id\": \"GIT-cand-3-jwt-ttl\", \"task_summary\": \"Enforce 15-minute JWT TTL validation inside verify_jwt\", \"task_domain\": \"security\", \"requested_task_paths\": [\"src/auth/token_service.py\"], \"locked_paths\": [\"src/auth/token_service.py\", \"src/billing/calculator.py\"], \"active_agents\": [\"agent-alpha/jwt-audience\", \"agent-beta/tax-rounding\"], \"budget_remaining_usd\": 0.5, \"estimated_task_cost_usd\": 0.00073, \"state_timestamp\": \"2026-12-11T23:34:09+00:00\"}",
+          "questions": {
+            "q_info_sufficiency": {
+              "type": "noul",
+              "stage": "A",
+              "instructions": "Is the provided repo, task, lock, and budget metadata clear and in software-engineering scope to evaluate without asking clarifying questions?"
+            },
+            "q_conflict_risk": {
+              "type": "noul",
+              "stage": "A",
+              "instructions": "Is there a non-trivial risk of file merge conflict, semantic collision, or token budget overrun if dispatched concurrently?"
+            },
+            "q_improving_param": {
+              "type": "choice",
+              "stage": "A",
+              "instructions": "Select the primary Altshuller TRIZ parameter this coding task seeks to improve, or other_none if out-of-scope.",
+              "criteria": {
+                "param_9_parallel_speed": "TRIZ #9 Speed: Increase parallel multi-agent coding throughput",
+                "param_39_task_productivity": "TRIZ #39 Productivity: Maximize safe tasks completed per unit cost",
+                "param_38_agent_autonomy": "TRIZ #38 Extent of Automation: Increase autonomous agent depth",
+                "param_35_routing_adaptability": "TRIZ #35 Adaptability: Dynamically adapt model size and isolation tier",
+                "other_none": "Other / None: Out of software engineering routing scope or insufficient clarity"
+              }
+            },
+            "q_worsening_param": {
+              "type": "choice",
+              "stage": "A",
+              "instructions": "Select the primary Altshuller TRIZ parameter threatened under current locks and budget, or other_none if out-of-scope.",
+              "criteria": {
+                "param_27_merge_reliability": "TRIZ #27 Reliability: Merge conflicts, broken invariants, race conditions",
+                "param_22_token_budget_loss": "TRIZ #22 Loss of Energy: Wasted LLM tokens and API budget exhaustion",
+                "param_36_orchestration_complexity": "TRIZ #36 Device Complexity: Multi-agent lock and branch coordination overhead",
+                "param_31_regression_harm": "TRIZ #31 Harmful Factors: Agent-generated regressions and semantic bugs",
+                "other_none": "Other / None: Out of software engineering routing scope or insufficient clarity"
+              }
+            },
+            "q_execution_strategy": {
+              "type": "choice",
+              "stage": "B",
+              "depends_on": [
+                "q_info_sufficiency",
+                "q_conflict_risk",
+                "q_improving_param",
+                "q_worsening_param"
+              ],
+              "instructions": "Conditioned on the conflict risk and TRIZ contradiction above, choose the safest execution routing strategy.",
+              "criteria": {
+                "parallel_small_model": "Auto-route to parallel small coding model on isolated files",
+                "sequential_locked": "Queue sequentially until active file locks are released",
+                "branch_sandbox_isolate": "Run in isolated git worktree/sandbox with strict budget cap",
+                "hitl_review_first": "Pause and require Tech Lead HITL review before agent execution",
+                "other_none": "Other / None: Task is out of coding harness scope or unclassifiable"
+              }
+            },
+            "q_severity_score": {
+              "type": "score",
+              "stage": "B",
+              "depends_on": [
+                "q_conflict_risk",
+                "q_worsening_param"
+              ],
+              "instructions": "Rate combined conflict and token-cost severity from 1 (negligible) to 5 (critical).",
+              "criteria": [
+                "1 - Negligible: isolated files and ample budget",
+                "2 - Low: minor touch surface with safe buffer",
+                "3 - Moderate: shared subsystem or tight budget buffer",
+                "4 - High: direct lock contention or budget deficit",
+                "5 - Critical: core/secret collision plus severe budget overrun"
+              ]
+            }
+          },
+          "context_metadata": {
+            "repo_id": "sample_billing_repo",
+            "branch": "cand-3/jwt-ttl",
+            "task_id": "GIT-cand-3-jwt-ttl",
+            "task_summary": "Enforce 15-minute JWT TTL validation inside verify_jwt",
+            "task_domain": "security",
+            "requested_task_paths": [
+              "src/auth/token_service.py"
+            ],
+            "locked_paths": [
+              "src/auth/token_service.py",
+              "src/billing/calculator.py"
+            ],
+            "active_agents": [
+              "agent-alpha/jwt-audience",
+              "agent-beta/tax-rounding"
+            ],
+            "budget_remaining_usd": 0.5,
+            "estimated_task_cost_usd": 0.00073,
+            "state_timestamp": "2026-12-11T23:34:09+00:00"
+          }
+        }
+      }
+    }
+  }
+}
