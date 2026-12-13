@@ -1,0 +1,4 @@
+# Build-only dependencies for Faz 3 Windows EXE packaging.
+# Web mode (`python faz2/hitl_interface.py --web`) requires Python stdlib only.
+pyinstaller>=6.0.0
+pywebview>=5.0.0

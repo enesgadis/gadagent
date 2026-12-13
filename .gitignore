@@ -10,3 +10,9 @@
 __pycache__/
 *.py[cod]
 .eval_*_tmp.jsonl
+
+# Faz 3 EXE build çıktıları
+.build_venv/
+build/
+dist/
+*.spec

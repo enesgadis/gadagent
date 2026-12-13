@@ -9,6 +9,7 @@ Zero third-party dependencies (Python stdlib only).
 
 from __future__ import annotations
 
+import base64
 import html
 import json
 import os
@@ -26,11 +27,14 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from jev_harness import load_local_dotenv
 from triz_engine import PatentSearchSeed
 
 
 GOOGLE_PATENTS_XHR_URL = "https://patents.google.com/xhr/query"
 GOOGLE_PATENTS_BASE = "https://patents.google.com"
+EPO_TOKEN_URL = "https://ops.epo.org/3.2/auth/accesstoken"
+EPO_SEARCH_URL = "https://ops.epo.org/3.2/rest-services/published-data/search"
 LENS_PATENT_API_URL = "https://api.lens.org/patent/search"
 PATENT_CACHE_PATH = Path(__file__).resolve().parent / ".patent_cache_v2.json"
 
@@ -273,8 +277,87 @@ def _match_verified_cpc_patents(
     ]
 
 
+def search_epo_ops_live(
+    seed: PatentSearchSeed,
+    consumer_key: str,
+    consumer_secret: str,
+    *,
+    max_results: int = 2,
+    timeout: float = 12.0,
+) -> list[dict[str, Any]]:
+    """Official European Patent Office (EPO OPS) OAuth2 live search (free 3.5GB/week)."""
+    creds = base64.b64encode(f"{consumer_key}:{consumer_secret}".encode("utf-8")).decode("ascii")
+    token_req = urllib.request.Request(
+        url=EPO_TOKEN_URL,
+        data=b"grant_type=client_credentials",
+        method="POST",
+        headers={
+            "Authorization": f"Basic {creds}",
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+    )
+    with urllib.request.urlopen(token_req, timeout=timeout) as resp:
+        access_token = json.loads(resp.read().decode("utf-8"))["access_token"]
+
+    cpc = seed.cpc_hints[0] if seed.cpc_hints else "G06F8/71"
+    cql = f'cpc="{cpc}" AND (txt="merge" OR txt="concurrency" OR txt="lock" OR txt="routing")'
+    url = f"{EPO_SEARCH_URL}?q={urllib.parse.quote(cql)}&Range=1-{max_results}"
+    search_req = urllib.request.Request(
+        url=url,
+        method="GET",
+        headers={
+            "Authorization": f"Bearer {access_token}",
+            "Accept": "application/json",
+        },
+    )
+    with urllib.request.urlopen(search_req, timeout=timeout) as resp:
+        raw = json.loads(resp.read().decode("utf-8"))
+
+    pubs = (
+        raw.get("ops:world-patent-data", {})
+        .get("ops:biblio-search", {})
+        .get("ops:search-result", {})
+        .get("ops:publication-reference", [])
+    )
+    if isinstance(pubs, dict):
+        pubs = [pubs]
+
+    matches: list[dict[str, Any]] = []
+    for ref in pubs[:max_results]:
+        doc_id = ref.get("document-id", {})
+        if isinstance(doc_id, list):
+            doc_id = doc_id[0]
+        country = doc_id.get("country", {}).get("$", "EP")
+        number = doc_id.get("doc-number", {}).get("$", "")
+        kind = doc_id.get("kind", {}).get("$", "")
+        pid = f"{country}{number}{kind}"
+        if not number:
+            continue
+        matches.append(
+            {
+                "patent_id": pid,
+                "title": f"EPO OPS Live Patent ({cpc}) — {seed.principle_name}",
+                "assignee": "European Patent Office (OPS Live)",
+                "publication_date": "",
+                "snippet": f"Matched live via EPO OPS CQL query: {cql}",
+                "source": "epo_ops_live",
+                "url": f"{GOOGLE_PATENTS_BASE}/patent/{pid}/en",
+                "principle_id": seed.principle_id,
+                "principle_name": seed.principle_name,
+                "cpc_codes": [cpc],
+                "architectural_transfer": _default_transfer_rule(seed.principle_id, seed.principle_name),
+                "query_used": cql,
+            }
+        )
+    return matches
+
+
 class LivePatentScanner:
-    """CPC-filtered Live Patent Scanner + Verified G06F8/71 & G06F9/52 Design-Transfer Engine."""
+    """ToS-Safe Official Patent Scanner:
+    1. Official EPO OPS Live API (when EPO_CONSUMER_KEY & EPO_CONSUMER_SECRET are in .env)
+    2. Verified CPC G06F8/71 & G06F9/52 Real Patent Index + GADAgent Design-Transfer Rules
+    (Unofficial Google Patents XHR scraping is OFF by default for 100% ToS safety.)
+    """
 
     def __init__(
         self,
@@ -282,20 +365,18 @@ class LivePatentScanner:
         max_results_per_seed: int = 2,
         timeout_seconds: float = 10.0,
         allow_live_network: bool = True,
+        allow_unofficial_xhr: bool = False,
     ) -> None:
         self.max_results_per_seed = max_results_per_seed
         self.timeout_seconds = timeout_seconds
         self.allow_live_network = allow_live_network
+        self.allow_unofficial_xhr = allow_unofficial_xhr
 
     def scan(self, seeds: list[PatentSearchSeed]) -> dict[str, Any]:
         start = time.perf_counter()
-        cache: dict[str, list[dict[str, Any]]] = {}
-        if PATENT_CACHE_PATH.exists():
-            try:
-                cache = json.loads(PATENT_CACHE_PATH.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError):
-                cache = {}
-        cache_dirty = False
+        load_local_dotenv()
+        epo_key = os.environ.get("EPO_CONSUMER_KEY", "").strip() if self.allow_live_network else ""
+        epo_secret = os.environ.get("EPO_CONSUMER_SECRET", "").strip() if self.allow_live_network else ""
 
         all_matches: list[dict[str, Any]] = []
         seen_ids: set[str] = set()
@@ -303,37 +384,25 @@ class LivePatentScanner:
         providers_used: set[str] = set()
         live_executed = False
 
-        for idx, seed in enumerate(seeds):
+        for seed in seeds:
             seed_matches: list[dict[str, Any]] = []
-            gp_query = _build_cpc_google_query(seed)
 
-            if self.allow_live_network:
-                if gp_query in cache and cache[gp_query]:
-                    seed_matches.extend(cache[gp_query][: self.max_results_per_seed])
-                    providers_used.add("google_patents_cpc_cached")
-                    live_executed = True
-                else:
-                    if idx > 0:
-                        time.sleep(0.8)
-                    try:
-                        live_hits = search_google_patents_live(
-                            gp_query,
-                            principle_id=seed.principle_id,
-                            principle_name=seed.principle_name,
-                            cpc_hints=seed.cpc_hints,
-                            max_results=self.max_results_per_seed,
-                            timeout=self.timeout_seconds,
-                        )
-                        if live_hits:
-                            seed_matches.extend(live_hits)
-                            cache[gp_query] = live_hits
-                            cache_dirty = True
-                            providers_used.add("google_patents_live_cpc_filtered")
-                            live_executed = True
-                    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError) as exc:
-                        errors.append(f"GOOGLE_PATENTS_HTTP:{exc}")
+            if self.allow_live_network and epo_key and epo_secret:
+                try:
+                    epo_hits = search_epo_ops_live(
+                        seed,
+                        epo_key,
+                        epo_secret,
+                        max_results=self.max_results_per_seed,
+                        timeout=self.timeout_seconds,
+                    )
+                    if epo_hits:
+                        seed_matches.extend(epo_hits)
+                        providers_used.add("epo_ops_live")
+                        live_executed = True
+                except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError, KeyError) as exc:
+                    errors.append(f"EPO_OPS_ERROR:{exc}")
 
-            # Always complement or recover from 503 with high-precision CPC G06F8/71 & G06F9/52 patents + transfer rules
             if len(seed_matches) < self.max_results_per_seed:
                 verified_hits = _match_verified_cpc_patents(
                     seed, self.max_results_per_seed - len(seed_matches)
@@ -347,18 +416,9 @@ class LivePatentScanner:
                     seen_ids.add(m["patent_id"])
                     all_matches.append(m)
 
-        if cache_dirty:
-            try:
-                PATENT_CACHE_PATH.write_text(
-                    json.dumps(cache, indent=2, ensure_ascii=False) + "\n",
-                    encoding="utf-8",
-                )
-            except OSError:
-                pass
-
         latency_ms = round((time.perf_counter() - start) * 1000.0, 2)
         return {
-            "status": "LIVE_CPC_PATENT_SCAN_OK" if live_executed else "VERIFIED_CPC_PATENT_INDEX_OK",
+            "status": "EPO_OPS_LIVE_OK" if live_executed else "VERIFIED_CPC_PATENT_INDEX_OK",
             "live_scan_executed": live_executed,
             "providers_used": sorted(providers_used),
             "latency_ms": latency_ms,

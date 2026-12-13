@@ -12,6 +12,7 @@ Replaces manual form inputs with live deterministic repository introspection:
 from __future__ import annotations
 
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -125,7 +126,7 @@ def run_real_repo_preflight(
         "active_agents": [b["branch"] for b in other_branches],
         "budget_remaining_usd": round(float(budget_remaining_usd), 5),
         "estimated_task_cost_usd": cost_economy["routed_small_model_cost_usd"],
-        "state_timestamp": git_state["latest_commit_timestamp"],
+        "state_timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
     # Canonical option order (option_order_seed=None) acts as deterministic Order-Bias shield
