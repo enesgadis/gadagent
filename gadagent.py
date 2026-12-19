@@ -101,14 +101,21 @@ def cmd_enforce(args: argparse.Namespace) -> int:
     if authorized:
         print(f"ALLOWED (Tech Lead Onaylı): {task_id} | karar={latest['action']} | onaylayan={latest['reviewer']}")
         return 0
+    if latest and latest.get("action") in ("REJECT_TASK", "REQUEST_CLARIFICATION"):
+        print(f"BLOCKED (EXITED 2): {task_id} Tech Lead tarafından reddedildi/netleştirme istendi ({latest['action']}).")
+        return 2
 
-    # Check deterministically if branch has any AST/merge-tree conflict
+    # Check deterministically if branch has any AST/merge-tree/behavioral conflict
     info = inspect_git_repo(args.repo, base_branch=args.base)
     other = [b["branch"] for b in info["active_agent_branches"] if b["branch"] != args.branch and b["branch"].startswith("agent-")]
     conflicts = []
     for ob in other:
         c = analyze_branch_pair_conflicts(args.repo, base_ref=args.base, active_branch=ob, candidate_branch=args.branch)
-        if c["verdict"] in ("HARD_SYMBOL_OR_MERGE_CONFLICT", "CROSS_FILE_SEMANTIC_SIGNATURE_CONFLICT"):
+        if c["verdict"] in (
+            "HARD_SYMBOL_OR_MERGE_CONFLICT",
+            "COMPOSITIONAL_AUTH_BYPASS_CONFLICT",
+            "CROSS_FILE_SEMANTIC_SIGNATURE_CONFLICT",
+        ):
             conflicts.append((ob, c["verdict"]))
 
     if not conflicts:

@@ -44,6 +44,7 @@ from patent_scanner import LivePatentScanner
 from triz_engine import (
     CONTRADICTION_MATRIX,
     INVENTIVE_PRINCIPLES,
+    TRIZ_LITERATURE_REFERENCES,
     TRIZ_PARAMETERS,
     build_patent_query_seeds,
 )
@@ -441,6 +442,23 @@ def _validate_safe_relpath(repo_root: Path, raw_path: str) -> tuple[bool, str, s
     return True, rel_posix, ""
 
 
+def _git_subprocess_kwargs(repo_root: Path, *, text: bool = True) -> dict[str, Any]:
+    kwargs: dict[str, Any] = {
+        "cwd": str(repo_root),
+        "stdin": subprocess.DEVNULL,
+        "capture_output": True,
+        "shell": False,
+        "check": False,
+    }
+    if text:
+        kwargs["text"] = True
+        kwargs["encoding"] = "utf-8"
+        kwargs["errors"] = "replace"
+    if os.name == "nt":
+        kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+    return kwargs
+
+
 def _verify_git_branch(repo_root: Path, branch: str) -> bool:
     """Verify branch/commit ref safely via `git rev-parse --verify` with shell=False."""
     if not branch or not isinstance(branch, str):
@@ -450,13 +468,7 @@ def _verify_git_branch(repo_root: Path, branch: str) -> bool:
         return False
     proc = subprocess.run(
         ["git", "rev-parse", "--verify", f"{b}^{{commit}}"],
-        cwd=str(repo_root),
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        shell=False,
-        check=False,
+        **_git_subprocess_kwargs(repo_root, text=True),
     )
     return proc.returncode == 0
 
@@ -469,13 +481,7 @@ def _git_branch_tree(repo_root: Path, branch: str, base_branch: str = "main") ->
 
     ls_proc = subprocess.run(
         ["git", "ls-tree", "-r", "--name-only", branch],
-        cwd=str(repo_root),
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        shell=False,
-        check=False,
+        **_git_subprocess_kwargs(repo_root, text=True),
     )
     if ls_proc.returncode != 0:
         return 500, {"error": "Dosya ağacı okunamadı."}
@@ -484,13 +490,7 @@ def _git_branch_tree(repo_root: Path, branch: str, base_branch: str = "main") ->
     if branch != base_branch and _verify_git_branch(repo_root, base_branch):
         diff_proc = subprocess.run(
             ["git", "diff", "--name-status", f"{base_branch}...{branch}"],
-            cwd=str(repo_root),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            shell=False,
-            check=False,
+            **_git_subprocess_kwargs(repo_root, text=True),
         )
         if diff_proc.returncode == 0:
             for line in diff_proc.stdout.splitlines():
@@ -530,13 +530,7 @@ def _git_read_file(repo_root: Path, branch: str, raw_path: str) -> tuple[int, di
     obj_spec = f"{branch}:{rel_posix}"
     size_proc = subprocess.run(
         ["git", "cat-file", "-s", obj_spec],
-        cwd=str(repo_root),
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        shell=False,
-        check=False,
+        **_git_subprocess_kwargs(repo_root, text=True),
     )
     if size_proc.returncode != 0 or not size_proc.stdout.strip().isdigit():
         return 404, {"error": f"Dosya bu dalda bulunamadı: {rel_posix}"}
@@ -547,10 +541,7 @@ def _git_read_file(repo_root: Path, branch: str, raw_path: str) -> tuple[int, di
 
     show_proc = subprocess.run(
         ["git", "show", obj_spec],
-        cwd=str(repo_root),
-        capture_output=True,
-        shell=False,
-        check=False,
+        **_git_subprocess_kwargs(repo_root, text=False),
     )
     if show_proc.returncode != 0:
         return 404, {"error": "Dosya okunamadı."}
@@ -597,6 +588,10 @@ def _build_handoff_payload(preview: dict[str, Any], current_task_summary: str) -
     ast_findings: list[str] = []
     for f in ast_box.get("triz_segmentation_unlocked_files") or []:
         ast_findings.append(f"{f} -> Aynı dosyada ayrık AST fonksiyonları (TRIZ #1 ile paralel kilit açıldı)")
+    for b in ast_box.get("behavioral_contract_breaks") or []:
+        ast_findings.append(
+            f"[YETKİ AÇIĞI] {b['caller_file']}:{b['caller_line']} -> {b['reason_tr']} | Öneri: {b['triz_fix_suggestion_tr']}"
+        )
     for b in ast_box.get("cross_file_semantic_breaks") or []:
         ast_findings.append(
             f"{b['caller_file']}:{b['caller_line']} -> `{b['symbol']}` çağrısı ({b['caller_passed_positional']} argüman) yeni `{b['new_contract']}` imzasıyla uyumsuz"
@@ -654,6 +649,7 @@ def _build_triz_matrix_payload(active_cell: list[int] | None = None) -> dict[str
             "id": pid,
             "tr": pdata["tr"],
             "en": pdata["en"],
+            "iso": pdata.get("iso", ""),
             "domain": pdata["domain"],
         }
         for pid, pdata in sorted(TRIZ_PARAMETERS.items())
@@ -665,7 +661,8 @@ def _build_triz_matrix_payload(active_cell: list[int] | None = None) -> dict[str
         "total_cells": 39 * 39,
         "cells": cells,
         "active_cell": active_cell,
-        "caption": "Bu bir FIFA slider'ı değil; çelişki → ilke tablosu",
+        "references": TRIZ_LITERATURE_REFERENCES,
+        "caption": "Yazılım / YZ / Güvenlik TRIZ (Mann & Dewulf 2005 · Rea 2001 · ISO/IEC 25010) — FIFA slider'ı değil; çelişki → ilke tablosu",
     }
 
 
@@ -870,17 +867,99 @@ def create_web_server(
     from repo_preflight_pipeline import run_real_repo_preflight
 
     base_dir = manager.queue_path.parent
-    default_repo = (Path(repo_path) if repo_path else (base_dir / "sample_billing_repo")).resolve()
+    active_repo = (Path(repo_path) if repo_path else (base_dir / "sample_billing_repo")).resolve()
     resolved_eval_report = (
         Path(eval_report_path) if eval_report_path else (base_dir / "eval_faz2_report.json")
     )
     scanner = LivePatentScanner(allow_live_network=True)
     local_patent_scanner = LivePatentScanner(allow_live_network=False)
     last_preview: dict[str, Any] = {}
+
+    def _default_summary_for_repo(repo_dir: Path) -> str:
+        if repo_dir.name == "sample_billing_repo":
+            return "Express ödeme uç noktası ekle ve kullanıcı JWT'sini doğrula"
+        return "Aday daldaki değişiklikleri aktif ajan dallarıyla çakışma açısından tara"
+
     last_form_state: dict[str, str] = {
-        "task_summary": "Express ödeme uç noktası ekle ve kullanıcı JWT'sini doğrula",
+        "task_summary": _default_summary_for_repo(active_repo),
         "budget_remaining": "5.00",
     }
+
+    def _save_last_repo_config(repo_dir: Path) -> None:
+        try:
+            appdata = Path(os.environ.get("APPDATA") or str(Path.home() / "AppData" / "Roaming"))
+            cfg_file = appdata / "GADAgent" / "config.json"
+            cfg_file.parent.mkdir(parents=True, exist_ok=True)
+            cfg: dict[str, Any] = {}
+            if cfg_file.exists():
+                cfg = json.loads(cfg_file.read_text(encoding="utf-8"))
+                if not isinstance(cfg, dict):
+                    cfg = {}
+            cfg["last_repo_path"] = str(repo_dir)
+            cfg_file.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        except Exception:
+            pass
+
+    def _pick_folder_native(initial_dir: Path) -> Path | None:
+        try:
+            import tkinter as tk
+            from tkinter import filedialog
+
+            tk_root = tk.Tk()
+            tk_root.withdraw()
+            tk_root.attributes("-topmost", True)
+            chosen = filedialog.askdirectory(
+                title="GADAgent-Gate: Depo veya Boş Klasör Seçin",
+                initialdir=str(initial_dir.parent if initial_dir.exists() else Path.home()),
+            )
+            tk_root.destroy()
+            if chosen:
+                return Path(chosen).resolve()
+        except Exception:
+            return None
+        return None
+
+    def _init_two_ide_sandbox(target_dir: Path) -> None:
+        """Initialize a clean 2-IDE conflict demo inside a user-selected folder WITHOUT existing .git."""
+        if (target_dir / ".git").exists():
+            return
+        target_dir.mkdir(parents=True, exist_ok=True)
+        (target_dir / "app").mkdir(parents=True, exist_ok=True)
+        kw = _git_subprocess_kwargs(target_dir, text=True)
+        subprocess.run(["git", "init", "-b", "main"], **kw)
+        subprocess.run(["git", "config", "user.name", "GADAgent Demo"], **kw)
+        subprocess.run(["git", "config", "user.email", "demo@local"], **kw)
+        (target_dir / "app" / "auth.py").write_text(
+            'def login(username: str) -> dict:\n    return {"user": username, "ok": True}\n',
+            encoding="utf-8",
+        )
+        (target_dir / "app" / "orders.py").write_text(
+            "from app.auth import login\n\n"
+            "def list_orders_for(username: str) -> bool:\n"
+            "    return bool(login(username))\n",
+            encoding="utf-8",
+        )
+        subprocess.run(["git", "add", "."], **kw)
+        subprocess.run(["git", "commit", "-m", "initial: main"], **kw)
+        subprocess.run(["git", "checkout", "-b", "agent-ide1"], **kw)
+        (target_dir / "app" / "auth.py").write_text(
+            "def login(username: str, mfa_code: str) -> dict:\n"
+            '    return {"user": username, "mfa": mfa_code, "ok": True}\n',
+            encoding="utf-8",
+        )
+        subprocess.run(["git", "commit", "-am", "ide1: login imzasina mfa_code eklendi"], **kw)
+        subprocess.run(["git", "checkout", "main"], **kw)
+        subprocess.run(["git", "checkout", "-b", "cand-ide2"], **kw)
+        (target_dir / "app" / "orders.py").write_text(
+            "from app.auth import login\n\n"
+            "def list_orders_for(username: str) -> bool:\n"
+            "    return bool(login(username))\n\n"
+            "def create_order(username: str) -> dict:\n"
+            '    return {"session": login(username)}\n',
+            encoding="utf-8",
+        )
+        subprocess.run(["git", "commit", "-am", "ide2: create_order eklendi"], **kw)
+        subprocess.run(["git", "checkout", "main"], **kw)
 
     class HitlHandler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A003
@@ -903,14 +982,14 @@ def create_web_server(
 
             if route == "/api/tree":
                 branch = (qs.get("branch", ["main"])[0] or "main").strip()
-                code, data = _git_branch_tree(default_repo, branch)
+                code, data = _git_branch_tree(active_repo, branch)
                 self._send_json(code, data)
                 return
 
             if route == "/api/file":
                 branch = (qs.get("branch", ["main"])[0] or "main").strip()
                 fpath = qs.get("path", [""])[0]
-                code, data = _git_read_file(default_repo, branch, fpath)
+                code, data = _git_read_file(active_repo, branch, fpath)
                 self._send_json(code, data)
                 return
 
@@ -931,7 +1010,7 @@ def create_web_server(
                 except ValueError:
                     self._send_json(400, {"error": "imp ve wor tam sayı olmalıdır."})
                     return
-                code, data = _resolve_triz_cell_exact(imp_id, wor_id, local_patent_scanner)
+                code, data = _resolve_triz_cell_exact(imp_id, wor_id, scanner)
                 self._send_json(code, data)
                 return
 
@@ -948,7 +1027,7 @@ def create_web_server(
                 self._send_json(404, {"error": "Bulunamadı"})
                 return
 
-            # HITL Queue filtering: ONLY GIT-* tickets, deduplicate by task_id, hide decided task_ids
+            # HITL Queue filtering: ONLY GIT-* tickets for active_repo, deduplicate by task_id, hide decided task_ids
             raw_pending = manager.list_pending_tickets()
             decided_task_ids = {
                 d.get("task_id") for d in manager._read_jsonl(manager.decisions_path)
@@ -958,6 +1037,8 @@ def create_web_server(
                 tid = str(t.get("task_id", ""))
                 if not tid.startswith("GIT-") or tid in decided_task_ids:
                     continue
+                if t.get("repo_id") and str(t.get("repo_id")) != active_repo.name:
+                    continue
                 latest_pending[tid] = t
             pending = list(latest_pending.values())
 
@@ -966,12 +1047,14 @@ def create_web_server(
             scanned_branch = str(last_preview.get("candidate_branch") or "")
             scanned_at = str(last_preview.get("_ui_scanned_at") or "")
             free_active = bool(last_preview) and not scanned_branch
+            has_git_repo = (active_repo / ".git").exists()
+            is_sample_demo = active_repo.name == "sample_billing_repo"
 
             agents_list: list[dict[str, Any]] = []
             cands_list: list[dict[str, Any]] = []
             all_branches: list[str] = ["main"]
-            if (default_repo / ".git").exists():
-                ginfo = inspect_git_repo(default_repo)
+            if has_git_repo:
+                ginfo = inspect_git_repo(active_repo)
                 for b in ginfo["active_agent_branches"]:
                     all_branches.append(b["branch"])
                     if b["branch"].startswith("agent-"):
@@ -981,11 +1064,15 @@ def create_web_server(
 
             default_selected_branch = (
                 scanned_branch
-                or ("cand-2/express-checkout" if any(b["branch"] == "cand-2/express-checkout" for b in cands_list) else (cands_list[0]["branch"] if cands_list else "main"))
+                or (
+                    "cand-2/express-checkout"
+                    if any(b["branch"] == "cand-2/express-checkout" for b in cands_list)
+                    else (cands_list[0]["branch"] if cands_list else "main")
+                )
             )
 
             branch_options_html = ""
-            for cb in (cands_list or [{"branch": "cand-2/express-checkout"}]):
+            for cb in (cands_list or [{"branch": "main"}]):
                 bn = cb["branch"]
                 sel = " selected" if bn == default_selected_branch else ""
                 branch_options_html += f"<option value='{html.escape(bn)}'{sel}>{html.escape(bn)}</option>"
@@ -1043,6 +1130,15 @@ def create_web_server(
                         f"<div class='f-row ok'><span>TRIZ #1 Bölümleme: Aynı dosyada ayrık fonksiyonlar, kilit açıldı:</span> "
                         f"<button type='button' class='jump-link' onclick=\"openFileAtLine('{html.escape(scanned_branch)}','{html.escape(f)}',1)\">{html.escape(f)}:1</button></div>"
                     )
+                for bb in ast_box.get("behavioral_contract_breaks") or []:
+                    cf = str(bb["caller_file"])
+                    ln = int(bb.get("caller_line") or 1)
+                    clickable_findings.append(
+                        f"<div class='f-row warn'><span><b>Birleşik Yetki Açığı (PR A + PR B):</b></span> "
+                        f"<button type='button' class='jump-link' onclick=\"openFileAtLine('{html.escape(scanned_branch)}','{html.escape(cf)}',{ln})\">{html.escape(cf)}:{ln}</button> "
+                        f"<span>{html.escape(bb['reason_tr'])}</span>"
+                        f"<div style='width:100%;margin-top:4px;color:var(--ok);'><b>Çözüm Önerisi:</b> {html.escape(bb['triz_fix_suggestion_tr'])}</div></div>"
+                    )
                 for brk in ast_box.get("cross_file_semantic_breaks") or []:
                     cf = str(brk["caller_file"])
                     ln = int(brk.get("caller_line") or 1)
@@ -1082,7 +1178,13 @@ def create_web_server(
                     )
 
                 ast_quick_html = ""
-                if ast_box.get("cross_file_semantic_breaks"):
+                if ast_box.get("behavioral_contract_breaks"):
+                    jlinks = " ".join(
+                        f"<button type='button' class='jump-link' onclick=\"openFileAtLine('{html.escape(scanned_branch)}','{html.escape(str(b['caller_file']))}',{int(b.get('caller_line') or 1)})\">{html.escape(Path(str(b['caller_file'])).name)}:{int(b.get('caller_line') or 1)}</button>"
+                        for b in ast_box["behavioral_contract_breaks"]
+                    )
+                    ast_quick_html = f"<div class='cost-strip'>Birleşik Yetki Açığı ({len(ast_box['behavioral_contract_breaks'])}): {jlinks}</div>"
+                elif ast_box.get("cross_file_semantic_breaks"):
                     jlinks = " ".join(
                         f"<button type='button' class='jump-link' onclick=\"openFileAtLine('{html.escape(scanned_branch)}','{html.escape(str(b['caller_file']))}',{int(b.get('caller_line') or 1)})\">{html.escape(Path(str(b['caller_file'])).name)}:{int(b.get('caller_line') or 1)}</button>"
                         for b in ast_box["cross_file_semantic_breaks"]
@@ -1129,7 +1231,7 @@ def create_web_server(
                         f"— {html.escape(p['title'])} <span class='muted'>({html.escape(p.get('architectural_transfer',''))})</span></li>"
                         for p in pats[:3]
                     )
-                    patent_list_html = f"<div class='sub-sec'><b>Eşleşen CPC Patentleri & Tasarım Transferi</b><ul class='dense-list'>{pitems}</ul></div>"
+                    patent_list_html = f"<div class='sub-sec'><b>Eşleşen Kaynaklar (EPO OPS · GitHub Issues · Stack Overflow)</b><ul class='dense-list'>{pitems}</ul></div>"
 
                 bottom_decision_html = f"""
                 <div class='bottom-decision-wrap'>
@@ -1366,7 +1468,10 @@ def create_web_server(
   <header class="topbar">
     <div class="topbar-left">
       <span class="app-title">{SVG_GATE}<span>GADAgent-Gate</span></span>
-      <span class="kv-badge">Repo: <b class="mono">{html.escape(default_repo.name)}</b></span>
+      <span class="kv-badge" title="{html.escape(str(active_repo))}">Repo: <b class="mono">{html.escape(active_repo.name)}</b></span>
+      <form method="POST" action="/select_repo" style="display:inline;margin:0;">
+        <button type="submit" id="btn-select-repo" class="jump-link" title="Windows dosya yöneticisinden başka bir klasör veya Git deposu seç">Klasör Seç</button>
+      </form>
       <span class="kv-badge">{SVG_BRANCH}<span>Dal:</span> <b id="top-branch-label" class="mono">{html.escape(default_selected_branch)}</b></span>
     </div>
     <div class="topbar-right">
@@ -1431,7 +1536,7 @@ def create_web_server(
           <button type="button" class="ed-tab active"><span class="mono" id="active-tab-title">Dosya seçilmedi</span></button>
         </div>
         <div class="breadcrumb">
-          <span id="editor-breadcrumb" class="mono">{html.escape(default_repo.name)} › Dosya ağacından bir dosya seçin veya AST bulgusuna tıklayın</span>
+          <span id="editor-breadcrumb" class="mono">{html.escape(active_repo.name)} › Dosya ağacından bir dosya seçin veya AST bulgusuna tıklayın</span>
           <span id="editor-meta" class="mono">Salt-Okunur</span>
         </div>
         <div id="editor-scroll" class="editor-scroll">
@@ -1464,8 +1569,8 @@ def create_web_server(
           <div id="bp-triz" style="display:none;">
             <div class="viz-toolbar">
               <div>
-                <b>Altshuller 39x39 Çelişki Matrisi</b>
-                <span class="viz-caption" style="margin-left:8px;">Bu bir FIFA slider'ı değil; çelişki → ilke tablosu</span>
+                <b>Yazılım & Güvenlik TRIZ 39x39 Matrisi</b>
+                <span class="viz-caption" style="margin-left:8px;">Mann &amp; Dewulf (2005, DOI: 10.1111/j.1467-8691.2005.00326.x) · Rea (2001/2002) · ISO/IEC 25010</span>
               </div>
               <span id="triz-count-badge" class="kv-badge mono">185 / 1521 dolu hücre</span>
             </div>
@@ -1546,17 +1651,23 @@ def create_web_server(
 
           <label for="git-budget">Kalan Takım Bütçesi ($)</label>
           <input id="git-budget" name="budget_remaining" value="{html.escape(last_form_state['budget_remaining'])}"/>
-          <input type="hidden" name="repo_path" value="{html.escape(str(default_repo))}"/>
+          <input type="hidden" name="repo_path" value="{html.escape(str(active_repo))}"/>
 
+          {"" if has_git_repo else "<div class='stale-banner' style='display:block;margin-bottom:8px;'>Bu klasörde henüz Git deposu yok. Ajan çakışmasını test etmek için 2 dallı örnek ortam kurabilirsiniz.</div>"}
+
+          {"" if not is_sample_demo else """
           <div class="side-subhdr">Örnek Görevler</div>
           <div class="preset-group">
             <button type="button" class="preset-btn" onclick="applyPresetGit('cand-1/invoice-fmt', 'Fatura satırı biçimlendirmesi')">Fatura satırı biçimlendirmesi</button>
             <button type="button" class="preset-btn" onclick="applyPresetGit('cand-3/jwt-ttl', 'JWT\\'ye 15 dakikalık TTL ekle')">JWT'ye 15 dakikalık TTL ekle</button>
             <button type="button" class="preset-btn" onclick="applyPresetFree('Kurumsal marka ve logo tasarla (kapsam dışı)', 'brand_design')">Kurumsal marka ve logo tasarla (kapsam dışı)</button>
           </div>
+          """}
 
-          <button type="submit" id="btn-scan-git" class="btn-primary">Tara</button>
+          <button type="submit" id="btn-scan-git" class="btn-primary" {"disabled style='opacity:0.5;cursor:not-allowed;'" if not has_git_repo else ""}>Tara</button>
         </form>
+
+        {"" if has_git_repo else "<form method='POST' action='/init_empty_repo' style='margin-top:8px;'><button type='submit' id='btn-init-empty' class='btn-secondary' style='width:100%;justify-content:center;'>Boş Klasöre 2-IDE Test Ortamı Kur</button></form>"}
 
         <form id="form-free" method="POST" action="/analyze" style="display:{'block' if free_active else 'none'};" onsubmit="this.querySelector('button[type=submit]').innerText='Değerlendiriliyor...'">
           <div class="note-box">Senaryo testi onay kuyruğuna bilet eklemez.</div>
@@ -1589,7 +1700,7 @@ def create_web_server(
   <!-- STATUS BAR -->
   <footer class="statusbar">
     <div class="sb-group">
-      <span class="mono">repo: {html.escape(default_repo.name)}</span>
+      <span class="mono">repo: {html.escape(active_repo.name)}</span>
       <span id="sb-file" class="mono">dosya: -</span>
       <span id="sb-line" class="mono">satır: -</span>
     </div>
@@ -1603,7 +1714,7 @@ def create_web_server(
 <script>
   const SCANNED_BRANCH = {json.dumps(scanned_branch).replace("</", "<\\/")};
   const HANDOFF_DATA = {json.dumps(handoff_data, ensure_ascii=False).replace("</", "<\\/")};
-  const REPO_NAME = {json.dumps(default_repo.name)};
+  const REPO_NAME = {json.dumps(active_repo.name)};
 
   let currentOpenBranch = {json.dumps(default_selected_branch)};
   let currentOpenPath = "";
@@ -2139,12 +2250,25 @@ def create_web_server(
             self.wfile.write(encoded)
 
         def do_POST(self) -> None:  # noqa: N802
+            nonlocal active_repo
             length = int(self.headers.get("Content-Length", "0"))
             raw = self.rfile.read(length).decode("utf-8")
             form = urllib.parse.parse_qs(raw)
 
-            if self.path == "/analyze_git":
-                repo_p = form.get("repo_path", [str(default_repo)])[0].strip()
+            if self.path == "/select_repo":
+                picked = _pick_folder_native(active_repo)
+                if picked is not None and picked.exists():
+                    active_repo = picked
+                    last_preview.clear()
+                    last_form_state["task_summary"] = _default_summary_for_repo(active_repo)
+                    _save_last_repo_config(active_repo)
+            elif self.path == "/init_empty_repo":
+                if not (active_repo / ".git").exists():
+                    _init_two_ide_sandbox(active_repo)
+                    last_preview.clear()
+                    _save_last_repo_config(active_repo)
+            elif self.path == "/analyze_git":
+                repo_p = form.get("repo_path", [str(active_repo)])[0].strip()
                 cand_b = form.get("candidate_branch", [""])[0].strip()
                 summary = form.get("task_summary", [last_form_state["task_summary"]])[0].strip()
                 budget_str = form.get("budget_remaining", ["5.00"])[0].strip() or "5.00"
@@ -2220,6 +2344,7 @@ def main() -> int:
     parser.add_argument("--cli", action="store_true", help="Run interactive CLI review")
     parser.add_argument("--web", action="store_true", help="Run local HTTP Tech Lead dashboard")
     parser.add_argument("--port", type=int, default=8765, help="HTTP port for --web")
+    parser.add_argument("--repo", default=None, help="Optional Git repository path for --web")
     args = parser.parse_args()
 
     base = Path(__file__).resolve().parent
@@ -2230,7 +2355,7 @@ def main() -> int:
     )
 
     if args.web:
-        server = create_web_server(manager, port=args.port)
+        server = create_web_server(manager, port=args.port, repo_path=args.repo)
         print(f"GADAgent-Gate paneli hazır: http://127.0.0.1:{args.port}")
         server.serve_forever()
         return 0

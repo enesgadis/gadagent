@@ -61,6 +61,7 @@ def run_real_repo_preflight(
     segmented_safe_files: list[str] = []
     hard_conflicts: list[dict[str, Any]] = []
     semantic_breaks: list[dict[str, Any]] = []
+    behavioral_breaks: list[dict[str, Any]] = []
 
     for ob in other_branches:
         other_name = ob["branch"]
@@ -80,6 +81,13 @@ def run_real_repo_preflight(
             for f in ob["touched_files"]:
                 if f not in analysis["naive_file_overlap"]:
                     effective_locked_paths.add(f)
+        elif verdict == "COMPOSITIONAL_AUTH_BYPASS_CONFLICT":
+            effective_locked_paths.update(ob["touched_files"])
+            for bbrk in analysis.get("behavioral_contract_breaks") or []:
+                behavioral_breaks.append(bbrk)
+                contract_lock = f"__behavioral_auth_contract__/{bbrk['provider_file']}::{bbrk['symbol']}"
+                effective_locked_paths.add(contract_lock)
+                effective_requested_paths.add(contract_lock)
         elif verdict == "CROSS_FILE_SEMANTIC_SIGNATURE_CONFLICT":
             effective_locked_paths.update(ob["touched_files"])
             for brk in analysis["cross_file_semantic_breaks"]:
@@ -104,7 +112,13 @@ def run_real_repo_preflight(
 
     # Enrich task summary with deterministic AST findings (metadata only — NEVER raw source code!)
     enriched_summary = task_summary
-    if semantic_breaks:
+    if behavioral_breaks:
+        bb0 = behavioral_breaks[0]
+        enriched_summary += (
+            f" [AST_BEHAVIORAL_AUTH_BYPASS: {bb0['caller_file']}:{bb0['caller_line']} calls "
+            f"{bb0['symbol']} whose exception/guard behavior changed in {bb0['provider_branch']}]"
+        )
+    elif semantic_breaks:
         b0 = semantic_breaks[0]
         enriched_summary += (
             f" [AST_SEMANTIC_BREAK: {b0['caller_file']}:{b0['caller_line']} calls "
@@ -165,6 +179,7 @@ def run_real_repo_preflight(
             "triz_segmentation_unlocked_files": sorted(set(segmented_safe_files)),
             "hard_conflicts": hard_conflicts,
             "cross_file_semantic_breaks": semantic_breaks,
+            "behavioral_contract_breaks": behavioral_breaks,
         },
         "cost_economy": {
             **cost_economy,

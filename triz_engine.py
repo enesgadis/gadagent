@@ -1,6 +1,15 @@
-"""Deterministic Altshuller TRIZ 39x39 Contradiction Matrix & Phase 2 Patent Hook.
+"""Literature-Grounded Software Engineering, AI & Security TRIZ Matrix (39x39) & EPO OPS Patent Hook.
 
-Domain: Vertical #3 - Multi-Agent Coding Conflict & Cost Engine (YZM-A615).
+Academic Literature Grounding (Replacing Mechanical Parameters with Software/AI/Security Parameters):
+1. Mann, D. L. & Dewulf, S. (2003/2005). "Updating the Contradiction Matrix" (TRIZCON 2003) &
+   "New and Emerging Contradiction Elimination Tools", Creativity and Innovation Management,
+   Vol. 14, Issue 1, pp. 42-53. DOI: 10.1111/j.1467-8691.2005.00326.x
+2. Rea, K. C. (2001/2002). "TRIZ and Software — 40 Principle Analogies" (The TRIZ Journal) &
+   "Applying TRIZ to Software Problems" (TRIZCON 2002).
+3. ISO/IEC 25010:2023. Systems and software engineering — SQuaRE Product Quality Model
+   (Performance Efficiency, Security, Reliability, Maintainability, Compatibility, Flexibility).
+
+Domain: Vertical #3 - Multi-Agent Coding Conflict, Security & Cost Engine (YZM-A615).
 Zero third-party dependencies (Python stdlib only).
 """
 
@@ -10,47 +19,74 @@ from dataclasses import asdict, dataclass
 from typing import Any, Protocol
 
 
-# Official Altshuller 39 Engineering Parameters (with Multi-Agent Coding mappings)
+TRIZ_LITERATURE_REFERENCES: list[dict[str, str]] = [
+    {
+        "authors": "Mann, D. L. & Dewulf, S.",
+        "year": "2005",
+        "title": "New and Emerging Contradiction Elimination Tools (Updating the Contradiction Matrix for Software/Non-Mechanical Systems)",
+        "venue": "Creativity and Innovation Management, Vol. 14, Issue 1, pp. 42-53",
+        "doi": "10.1111/j.1467-8691.2005.00326.x",
+    },
+    {
+        "authors": "Rea, K. C.",
+        "year": "2001/2002",
+        "title": "TRIZ and Software — 40 Principle Analogies / Applying TRIZ to Software Problems",
+        "venue": "The TRIZ Journal & TRIZCON 2002",
+        "doi": "https://triz-journal.com (Software TRIZ 40-Principle Mapping)",
+    },
+    {
+        "authors": "ISO/IEC JTC 1/SC 7",
+        "year": "2023",
+        "title": "ISO/IEC 25010:2023 Systems and software Quality Requirements and Evaluation (SQuaRE)",
+        "venue": "International Organization for Standardization",
+        "doi": "ISO/IEC 25010:2023",
+    },
+]
+
+
+# Software Engineering, AI & Security TRIZ Parameters (1..39)
+# Grounded in Mann & Dewulf (2005), Rea (2001/2002), and ISO/IEC 25010 quality characteristics.
+# Zero mechanical/physical terms (no weight, length, force, temperature, or shape).
 TRIZ_PARAMETERS: dict[int, dict[str, str]] = {
-    1: {"en": "Weight of moving object", "tr": "Hareketli nesnenin ağırlığı", "domain": "Aktif ajan bağlam (context) boyutu"},
-    2: {"en": "Weight of stationary object", "tr": "Sabit nesnenin ağırlığı", "domain": "Statik repo/monorepo büyüklüğü"},
-    3: {"en": "Length of moving object", "tr": "Hareketli nesnenin uzunluğu", "domain": "Ajan görev zinciri uzunluğu"},
-    4: {"en": "Length of stationary object", "tr": "Sabit nesnenin uzunluğu", "domain": "Kod tabanı modül derinliği"},
-    5: {"en": "Area of moving object", "tr": "Hareketli nesnenin alanı", "domain": "Eşzamanlı değiştirilen dosya yüzeyi"},
-    6: {"en": "Area of stationary object", "tr": "Sabit nesnenin alanı", "domain": "Kilitli/paylaşılan dosya alanı"},
-    7: {"en": "Volume of moving object", "tr": "Hareketli nesnenin hacmi", "domain": "Diff ve PR değişiklik hacmi"},
-    8: {"en": "Volume of stationary object", "tr": "Sabit nesnenin hacmi", "domain": "Depo durum (state) hacmi"},
-    9: {"en": "Speed", "tr": "Hız", "domain": "Paralel ajan yürütme hızı ve teslim süresi"},
-    10: {"en": "Force", "tr": "Kuvvet", "domain": "Model muhakeme kapasitesi / ağır model gücü"},
-    11: {"en": "Stress or pressure", "tr": "Gerilme veya basınç", "domain": "Rate-limit ve eşzamanlı kilit baskısı"},
-    12: {"en": "Shape", "tr": "Şekil", "domain": "Kod mimarisi / API sözleşme biçimi"},
-    13: {"en": "Stability of the object's composition", "tr": "Bileşim kararlılığı", "domain": "Main dalı ve derleme kararlılığı"},
-    14: {"en": "Strength", "tr": "Dayanıklılık", "domain": "Test kapsamı ve regresyon direnci"},
-    15: {"en": "Duration of action by a moving object", "tr": "Hareketli nesnenin etki süresi", "domain": "Ajan oturum/kilit tutma süresi"},
-    16: {"en": "Duration of action by a stationary object", "tr": "Sabit nesnenin etki süresi", "domain": "State/cache geçerlilik ömrü"},
-    17: {"en": "Temperature", "tr": "Sıcaklık", "domain": "Hotspot dosya değişim yoğunluğu"},
-    18: {"en": "Illumination intensity", "tr": "Aydınlatma şiddeti", "domain": "Gözlemlenebilirlik ve log görünürlüğü"},
-    19: {"en": "Use of energy by moving object", "tr": "Hareketli nesnenin enerji kullanımı", "domain": "Aktif ajan token/API harcaması"},
-    20: {"en": "Use of energy by stationary object", "tr": "Sabit nesnenin enerji kullanımı", "domain": "Arka plan indeks/CI maliyeti"},
-    21: {"en": "Power", "tr": "Güç", "domain": "Toplam paralel işleme kapasitesi"},
-    22: {"en": "Loss of energy", "tr": "Enerji kaybı", "domain": "Bozulan/çakışan koşularda token ve bütçe israfı"},
-    23: {"en": "Loss of substance", "tr": "Madde kaybı", "domain": "Çakışma nedeniyle atılan/tekrar yazılan kod"},
-    24: {"en": "Loss of information", "tr": "Bilgi kaybı", "domain": "Eksik/bayat repo state ve bağlam kaybı"},
-    25: {"en": "Loss of time", "tr": "Zaman kaybı", "domain": "Merge çakışması çözme ve yeniden çalışma gecikmesi"},
-    26: {"en": "Quantity of substance", "tr": "Madde miktarı", "domain": "Eşzamanlı çalışan ajan sayısı"},
-    27: {"en": "Reliability", "tr": "Güvenilirlik", "domain": "Merge/mantık çakışmasızlığı ve üretim güvenliği"},
-    28: {"en": "Measurement accuracy", "tr": "Ölçüm doğruluğu", "domain": "Ön-kontrol risk ve maliyet tahmin keskinliği"},
-    29: {"en": "Manufacturing precision", "tr": "Üretim hassasiyeti", "domain": "Kod yaması ve arayüz uyumu hassasiyeti"},
-    30: {"en": "External harm affects the object", "tr": "Dış zararlı etkenler", "domain": "Prompt injection / dış girdi bozulması"},
-    31: {"en": "Object-generated harmful factors", "tr": "Nesnenin ürettiği zararlı etkenler", "domain": "Ajanların ürettiği regresyon ve mantık çakışmaları"},
-    32: {"en": "Ease of manufacture", "tr": "Üretim kolaylığı", "domain": "Görev parçalama ve kodlama kolaylığı"},
-    33: {"en": "Ease of operation", "tr": "Kullanım kolaylığı", "domain": "Tech Lead HITL onay ve denetim kolaylığı"},
-    34: {"en": "Ease of repair", "tr": "Onarım kolaylığı", "domain": "Rollback ve çakışma çözüm kolaylığı"},
-    35: {"en": "Adaptability or versatility", "tr": "Uyarlanabilirlik", "domain": "Model/ajan yönlendirme esnekliği (küçük vs büyük model)"},
-    36: {"en": "Device complexity", "tr": "Sistem karmaşıklığı", "domain": "Çoklu-ajan orkestrasyon ve kilit karmaşıklığı"},
-    37: {"en": "Difficulty of detecting and measuring", "tr": "Algılama ve ölçme zorluğu", "domain": "Semantik çakışma ve gizli bağımlılık tespiti"},
-    38: {"en": "Extent of automation", "tr": "Otomasyon derecesi", "domain": "Otonom ajan yürütme derinliği"},
-    39: {"en": "Productivity", "tr": "Verimlilik", "domain": "Birim bütçe başına tamamlanan güvenli görev sayısı"},
+    1: {"en": "Active Context Footprint", "tr": "Aktif Bağlam (Context) Boyutu", "iso": "Performance Efficiency", "domain": "Ajanın anlık işlediği prompt ve bağlam penceresi boyutu"},
+    2: {"en": "Static Codebase Size (LoC)", "tr": "Statik Kod Tabanı Büyüklüğü (LoC)", "iso": "Maintainability", "domain": "Depodaki toplam kaynak kod ve bağımlılık hacmi"},
+    3: {"en": "Agent Task Chain Depth", "tr": "Ajan Görev Zinciri Derinliği", "iso": "Performance Efficiency", "domain": "Çok adımlı araç çağrısı (tool-call) zincir derinliği"},
+    4: {"en": "Module Dependency Depth", "tr": "Modül Bağımlılık Derinliği", "iso": "Maintainability", "domain": "Çağrı grafiği ve iç içe import derinliği"},
+    5: {"en": "Concurrent Edit Surface", "tr": "Eşzamanlı Değiştirilen Dosya Yüzeyi", "iso": "Compatibility", "domain": "Aynı anda birden fazla ajanın dokunduğu dosya sayısı"},
+    6: {"en": "Shared Lock / Contract Scope", "tr": "Paylaşılan Kilit ve Sözleşme Alanı", "iso": "Security", "domain": "Kritik çekirdek/auth modüllerinde kilitli yüzey"},
+    7: {"en": "Patch / Diff Volume", "tr": "Yama ve Diff Hacmi", "iso": "Maintainability", "domain": "Tek bir PR/dal içinde değişen satır ve sembol hacmi"},
+    8: {"en": "Repository State Footprint", "tr": "Depo Durum (State) Hacmi", "iso": "Performance Efficiency", "domain": "Worktree, dal ve meta veri indeks boyutu"},
+    9: {"en": "Execution Throughput", "tr": "Paralel Yürütme Hızı (Throughput)", "iso": "Performance Efficiency", "domain": "Eşzamanlı ajan teslim hızı ve yanıt süresi"},
+    10: {"en": "Model Reasoning Capacity", "tr": "Model Muhakeme Kapasitesi", "iso": "Functional Suitability", "domain": "Ağır/frontier LLM muhakeme gücü"},
+    11: {"en": "Concurrency & Rate-Limit Load", "tr": "Eşzamanlılık ve Rate-Limit Yükü", "iso": "Performance Efficiency", "domain": "API hız sınırı ve paralel kilit çekişme baskısı"},
+    12: {"en": "API / Interface Contract Schema", "tr": "API ve Fonksiyon Sözleşme Yapısı", "iso": "Compatibility", "domain": "Fonksiyon imzaları, tip sözleşmeleri ve modül arayüzü"},
+    13: {"en": "Main Branch Build Stability", "tr": "Ana Dal ve Derleme Kararlılığı", "iso": "Reliability", "domain": "Main dalının kırılmadan derlenme ve test geçme kararlılığı"},
+    14: {"en": "Security Assurance & Resilience", "tr": "Güvenlik Dayanıklılığı (Security)", "iso": "Security", "domain": "Kimlik doğrulama, yetkilendirme ve saldırı direnci"},
+    15: {"en": "Lock / Session Lease Duration", "tr": "Ajan Oturum ve Kilit Süresi", "iso": "Performance Efficiency", "domain": "Bir ajanın dosya/dal kilidini elde tutma süresi"},
+    16: {"en": "State / Cache Freshness TTL", "tr": "Durum ve Önbellek Tazelik Ömrü (TTL)", "iso": "Reliability", "domain": "Depo özetinin bayatlamadan geçerli kalma süresi"},
+    17: {"en": "Hotspot Churn Intensity", "tr": "Hotspot Dosya Değişim Yoğunluğu", "iso": "Maintainability", "domain": "Aynı kritik dosyada sık tekrarlanan çakışma yoğunluğu"},
+    18: {"en": "Auditability & Telemetry Visibility", "tr": "Denetlenebilirlik ve Log Görünürlüğü", "iso": "Security", "domain": "Karar, olasılık ve güvenlik izlerinin şeffaf loglanması"},
+    19: {"en": "Active Inference Token Usage", "tr": "Aktif Ajan Token / API Tüketimi", "iso": "Performance Efficiency", "domain": "Kodlama ajanlarının harcadığı aktif giriş/çıkış tokenı"},
+    20: {"en": "Background Indexing / CI Overhead", "tr": "Arka Plan İndeks ve CI Maliyeti", "iso": "Performance Efficiency", "domain": "Sürekli statik analiz ve CI boru hattı kaynak maliyeti"},
+    21: {"en": "Parallel Compute Capacity", "tr": "Toplam Paralel İşleme Kapasitesi", "iso": "Performance Efficiency", "domain": "Aynı anda yönetilebilen eşzamanlı görev kapasitesi"},
+    22: {"en": "Wasted Token & Retry Loss", "tr": "Token ve Bütçe İsrafı", "iso": "Performance Efficiency", "domain": "Çakışan veya reddedilen koşularda çöpe giden LLM maliyeti"},
+    23: {"en": "Discarded / Rewritten Code Loss", "tr": "Atılan ve Tekrar Yazılan Kod Kaybı", "iso": "Maintainability", "domain": "Merge/imza çakışması nedeniyle çöpe giden yama emeği"},
+    24: {"en": "Context & State Information Loss", "tr": "Bağlam ve Depo Bilgi Kaybı", "iso": "Reliability", "domain": "Bayat state veya eksik bağlam nedeniyle yanlış varsayım"},
+    25: {"en": "Merge & Rework Latency", "tr": "Birleştirme ve Yeniden Çalışma Gecikmesi", "iso": "Performance Efficiency", "domain": "Çakışma çözme ve tekrar çalıştırmada kaybedilen süre"},
+    26: {"en": "Concurrent Agent Count", "tr": "Eşzamanlı Çalışan Ajan Sayısı", "iso": "Performance Efficiency", "domain": "Aynı depoda paralel aktif olan kodlama ajanı sayısı"},
+    27: {"en": "Merge & Contract Reliability", "tr": "Birleştirme ve Sözleşme Güvenilirliği", "iso": "Reliability", "domain": "Çakışmasız merge ve çapraz-dosya sözleşme bütünlüğü"},
+    28: {"en": "Pre-Flight Risk Detection Accuracy", "tr": "Ön-Kontrol Risk ve Maliyet Tahmin Doğruluğu", "iso": "Functional Suitability", "domain": "False-positive/false-negative olmadan risk tespiti"},
+    29: {"en": "Patch & Signature Precision", "tr": "Kod Yaması ve İmza Hassasiyeti", "iso": "Functional Suitability", "domain": "Fonksiyon imzası ve arayüz uyumunun tam korunması"},
+    30: {"en": "External Security Threats (Injection)", "tr": "Dış Güvenlik Tehditleri (Prompt Injection)", "iso": "Security", "domain": "Girdi/dal metnine gömülü enjeksiyon ve dış saldırı riski"},
+    31: {"en": "Agent-Induced Bugs & Vulnerabilities", "tr": "Ajan Kaynaklı Hata ve Güvenlik Zafiyeti", "iso": "Security", "domain": "Paralel ajanların ürettiği regresyon ve auth kırılmaları"},
+    32: {"en": "Task Decomposition & Coding Ease", "tr": "Görev Parçalama ve Kodlama Kolaylığı", "iso": "Maintainability", "domain": "İşi izole alt-görevlere bölme kolaylığı"},
+    33: {"en": "Human Review (HITL) Usability", "tr": "Tech Lead HITL İnceleme Kolaylığı", "iso": "Interaction Capability", "domain": "İnsan onay kapısında kanıtın hızla okunup imzalanması"},
+    34: {"en": "Rollback & Recovery Ease", "tr": "Geri Alma (Rollback) ve Onarım Kolaylığı", "iso": "Reliability", "domain": "Hatalı dalı son güvenli sürüme döndürme kolaylığı"},
+    35: {"en": "Adaptive Model Routing Flexibility", "tr": "Uyarlanabilir Model Yönlendirme Esnekliği", "iso": "Flexibility", "domain": "Görev riskine göre küçük/büyük model ve eşik değişimi"},
+    36: {"en": "Orchestration & Policy Complexity", "tr": "Orkestrasyon ve Kilit Karmaşıklığı", "iso": "Maintainability", "domain": "Çoklu-ajan kural, kilit ve dal yönetim karmaşıklığı"},
+    37: {"en": "Semantic & Security Audit Difficulty", "tr": "Semantik Çakışma ve Zafiyet Tespit Zorluğu", "iso": "Security", "domain": "Farklı dosyalardaki gizli imza/güvenlik kırılmalarını bulma"},
+    38: {"en": "Autonomous Execution Level", "tr": "Otonom Ajan Yürütme Düzeyi", "iso": "Functional Suitability", "domain": "İnsan müdahalesi olmadan güvenli paralel yürütme oranı"},
+    39: {"en": "Safe Delivery Productivity per Dollar", "tr": "Birim Bütçe Başına Güvenli Teslimat Verimliliği", "iso": "Performance Efficiency", "domain": "Harcanan dolar başına hatasız tamamlanan görev sayısı"},
 }
 
 
