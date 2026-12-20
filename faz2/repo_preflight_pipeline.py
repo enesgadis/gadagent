@@ -55,6 +55,23 @@ def run_real_repo_preflight(
     agent_prefixed = [b for b in all_other if b["branch"].startswith("agent-")]
     other_branches = agent_prefixed if agent_prefixed else all_other
 
+    # If candidate touches a numbered/isolated scenario folder (e.g. 01_ayse_mehmet_yetki_acigi/...),
+    # compare ONLY against concurrent branches touching the same top-level folder(s) so multi-scenario
+    # monorepos (like gadagent-demo) stay 100% isolated and accurate.
+    cand_top_dirs = {f.split("/", 1)[0] for f in candidate_files if "/" in f}
+    if cand_top_dirs:
+        scoped_others = [
+            b
+            for b in other_branches
+            if any(
+                (tf.split("/", 1)[0] in cand_top_dirs)
+                for tf in (b.get("touched_files") or [])
+                if "/" in tf
+            )
+        ]
+        if scoped_others:
+            other_branches = scoped_others
+
     branch_analyses: list[dict[str, Any]] = []
     effective_locked_paths: set[str] = set()
     effective_requested_paths: set[str] = set(candidate_files)

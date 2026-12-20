@@ -960,7 +960,7 @@ def _clone_or_sync_github_repo(raw_url: str) -> Path | None:
             creationflags=no_win,
         )
         if rb.returncode == 0:
-            for line in rb.stdout.splitlines()[:15]:
+            for line in rb.stdout.splitlines()[:30]:
                 short = line.strip()
                 if not short.startswith("origin/"):
                     continue
@@ -1492,10 +1492,18 @@ def create_web_server(
 
   .tree-select {{ width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 4px 6px; font-size: 12px; margin-bottom: 6px; }}
   .file-list {{ display: flex; flex-direction: column; gap: 1px; }}
-  .file-item {{ width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 6px; background: transparent; border: 1px solid transparent; border-radius: 4px; color: var(--text); cursor: pointer; text-align: left; font-size: 12px; }}
+  .tree-folder {{ margin: 1px 0; }}
+  .tree-folder > summary {{ list-style: none; display: flex; align-items: center; gap: 5px; padding: 3px 5px; border-radius: 4px; cursor: pointer; color: var(--text); font-size: 11.5px; font-weight: 600; user-select: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+  .tree-folder > summary::-webkit-details-marker {{ display: none; }}
+  .tree-folder > summary:hover {{ background: var(--panel2); }}
+  .tree-folder > summary .chev {{ display: inline-block; width: 10px; color: var(--muted); font-size: 10px; transition: transform 0.1s; }}
+  .tree-folder[open] > summary .chev {{ transform: rotate(90deg); }}
+  .tree-children {{ margin-left: 10px; padding-left: 6px; border-left: 1px solid var(--border); }}
+  .file-item {{ width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 3px 6px; background: transparent; border: 1px solid transparent; border-radius: 4px; color: var(--text); cursor: pointer; text-align: left; font-size: 11.5px; }}
   .file-item:hover {{ background: var(--panel2); }}
   .file-item.active {{ background: var(--panel2); border-color: var(--border); color: var(--accent); }}
-  .file-left {{ display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+  .file-item.doc-md {{ color: #79c0ff; }}
+  .file-left {{ display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
   .diff-badge {{ font-family: Consolas, monospace; font-size: 10.5px; font-weight: 700; padding: 0 4px; border-radius: 3px; flex-shrink: 0; }}
   .diff-badge.M {{ color: var(--warn); border: 1px solid var(--warn); }}
   .diff-badge.A {{ color: var(--ok); border: 1px solid var(--ok); }}
@@ -2037,18 +2045,54 @@ def create_web_server(
         box.innerHTML = '<div class="muted">Dosya yok</div>';
         return;
       }}
-      let htmlRows = "";
+      // Build hierarchical collapsible folder tree
+      const rootNode = {{ dirs: {{}}, files: [] }};
       files.forEach(function(f) {{
-        const badge = f.status ? '<span class="diff-badge ' + escHtml(f.status) + '">' + escHtml(f.status) + '</span>' : '';
-        const activeCls = (f.path === currentOpenPath) ? " active" : "";
-        htmlRows += '<button type="button" class="file-item' + activeCls + '" data-path="' + escHtml(f.path) + '" onclick="openFileAtLine(\\'' + escHtml(branchName) + '\\', \\'' + escHtml(f.path) + '\\', 1)">'
-          + '<span class="file-left">{SVG_FILE}<span class="mono">' + escHtml(f.path) + '</span></span>'
-          + badge + '</button>';
+        const parts = String(f.path || "").split("/").filter(Boolean);
+        let cur = rootNode;
+        for (let i = 0; i < parts.length - 1; i++) {{
+          const seg = parts[i];
+          if (!cur.dirs[seg]) cur.dirs[seg] = {{ dirs: {{}}, files: [], hasChanges: false }};
+          if (f.status) cur.dirs[seg].hasChanges = true;
+          cur = cur.dirs[seg];
+        }}
+        cur.files.push({{ name: parts[parts.length - 1] || f.path, path: f.path, status: f.status || "" }});
       }});
-      box.innerHTML = htmlRows;
+
+      function renderTreeNode(node, depth) {{
+        let out = "";
+        const dirNames = Object.keys(node.dirs).sort();
+        dirNames.forEach(function(dn) {{
+          const child = node.dirs[dn];
+          const shouldOpen = child.hasChanges || depth === 0 || dirNames.length <= 3;
+          const chgDot = child.hasChanges ? '<span class="status-dot warn" style="margin-left:auto;"></span>' : '';
+          out += '<details class="tree-folder"' + (shouldOpen ? ' open' : '') + '>'
+            + '<summary title="' + escHtml(dn) + '"><span class="chev">&#9654;</span><span class="mono">' + escHtml(dn) + '</span>' + chgDot + '</summary>'
+            + '<div class="tree-children">' + renderTreeNode(child, depth + 1) + '</div></details>';
+        }});
+        node.files.sort(function(a, b) {{
+          const am = a.name.toLowerCase().endsWith(".md") ? 0 : 1;
+          const bm = b.name.toLowerCase().endsWith(".md") ? 0 : 1;
+          if (am !== bm) return am - bm;
+          return a.name.localeCompare(b.name);
+        }}).forEach(function(f) {{
+          const badge = f.status ? '<span class="diff-badge ' + escHtml(f.status) + '">' + escHtml(f.status) + '</span>' : '';
+          const activeCls = (f.path === currentOpenPath) ? " active" : "";
+          const mdCls = f.name.toLowerCase().endsWith(".md") ? " doc-md" : "";
+          out += '<button type="button" class="file-item' + activeCls + mdCls + '" data-path="' + escHtml(f.path) + '" title="' + escHtml(f.path) + '" onclick="openFileAtLine(\\'' + escHtml(branchName) + '\\', \\'' + escHtml(f.path) + '\\', 1)">'
+            + '<span class="file-left">{SVG_FILE}<span class="mono">' + escHtml(f.name) + '</span></span>'
+            + badge + '</button>';
+        }});
+        return out;
+      }}
+
+      box.innerHTML = renderTreeNode(rootNode, 0);
 
       if (autoOpenFirstChanged) {{
-        const preferred = files.find(function(x) {{ return Boolean(x.status); }}) || files[0];
+        const preferred = files.find(function(x) {{ return Boolean(x.status) && x.path.toLowerCase().endsWith(".py"); }})
+          || files.find(function(x) {{ return Boolean(x.status); }})
+          || files.find(function(x) {{ return x.path.toLowerCase().endsWith("hata_aciklamasi.md"); }})
+          || files[0];
         if (preferred) {{
           openFileAtLine(branchName, preferred.path, 1);
         }}
