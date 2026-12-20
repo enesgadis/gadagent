@@ -9,7 +9,11 @@ Usage examples:
 from __future__ import annotations
 
 import argparse
+import json
+import os
 import sys
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent
@@ -145,6 +149,115 @@ def cmd_install_hook(args: argparse.Namespace) -> int:
     return 0
 
 
+def _format_github_pr_markdown(res: dict, head_branch: str, base_branch: str) -> str:
+    dec = res["decision"]
+    ast_box = res["ast_and_merge_tree"]
+    gate = res["gate_result"]
+    s1 = gate.get("system1_summary") or {}
+    tr = gate.get("triz_resolution") or {}
+
+    icon = "✅" if dec == "AUTO_ROUTE_PARALLEL_SMALL_MODEL" else "🛑"
+    lines = [
+        f"## {icon} GADAgent-Gate — Merge Öncesi Birleşik PR İncelemesi",
+        "",
+        f"- **Aday PR Dalı:** `{head_branch}` → `{base_branch}`",
+        f"- **Kapı Kararı:** **`{dec}`**",
+        f"- **System 1 Motoru:** `{gate.get('execution_mode', '-')}` (Risk olasılığı: `{s1.get('conflict_risk', '-')}`, Şiddet: `{s1.get('severity_score', '-')}/5`)",
+        "",
+    ]
+    b_breaks = ast_box.get("behavioral_contract_breaks") or []
+    s_breaks = ast_box.get("cross_file_semantic_breaks") or []
+    h_confs = ast_box.get("hard_conflicts") or []
+
+    if b_breaks:
+        lines.append("### ⚠️ Tespit Edilen Birleşik Yetki / Davranışsal Sözleşme Açığı")
+        for bb in b_breaks:
+            lines.append(f"- **`{bb['caller_file']}:{bb['caller_line']}`** — {bb['reason_tr']}")
+            lines.append(f"  - **Önerilen Çözüm:** {bb['triz_fix_suggestion_tr']}")
+        lines.append("")
+    if s_breaks:
+        lines.append("### ⚠️ Çapraz-Dosya AST İmza Kırılmaları")
+        for sb in s_breaks:
+            lines.append(
+                f"- **`{sb['caller_file']}:{sb['caller_line']}`** — `{sb['symbol']}` ({sb['caller_passed_positional']} arg) != `{sb['new_contract']}`"
+            )
+        lines.append("")
+    if h_confs:
+        lines.append(f"### ⚠️ Sert Git / Sembol Çakışmaları: `{h_confs}`")
+        lines.append("")
+    if not (b_breaks or s_breaks or h_confs):
+        lines.append("### ✅ Çapraz-PR Sözleşme Doğrulaması: Temiz (0 yetki açığı, 0 imza kırılması, 0 merge çakışması)")
+        lines.append("")
+
+    if tr.get("principles"):
+        lines.append(
+            f"### 🧩 TRIZ Çözüm Yönü (`#{tr['improving']['id']} {tr['improving']['tr']} ↑` vs `#{tr['worsening']['id']} {tr['worsening']['tr']} ↓`)"
+        )
+        for p in tr["principles"][:3]:
+            lines.append(f"- **İlke #{p['id']} {p['name_tr']}:** {p['architectural_action']}")
+        lines.append("")
+
+    pats = ((tr.get("patent_hook_result") or {}).get("matches") or [])[:4]
+    if pats:
+        lines.append("### 📚 Eşleşen Kaynaklar (Birincil: GitHub/SO · İkincil: EPO OPS)")
+        for pt in pats:
+            lines.append(f"- [`{pt['patent_id']}`]({pt['url']}) — {pt['title']}")
+        lines.append("")
+
+    return "\n".join(lines)
+
+
+def cmd_github_gate(args: argparse.Namespace) -> int:
+    """GitHub Actions Pre-Merge PR Gate: scans incoming PR against concurrent branches/PRs."""
+    res = run_real_repo_preflight(
+        repo_path=args.repo,
+        candidate_branch=args.head,
+        task_summary=args.summary,
+        base_branch=args.base,
+        budget_remaining_usd=5.0,
+        allow_live_patents=not args.offline_patents,
+    )
+    md = _format_github_pr_markdown(res, head_branch=args.head, base_branch=args.base)
+    print(md)
+
+    if args.report_md:
+        Path(args.report_md).write_text(md + "\n", encoding="utf-8")
+
+    step_summary = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
+    if step_summary:
+        with Path(step_summary).open("a", encoding="utf-8") as fh:
+            fh.write(md + "\n")
+
+    gh_token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if gh_token and args.github_repo and args.pr_number:
+        api_url = f"https://api.github.com/repos/{args.github_repo}/issues/{args.pr_number}/comments"
+        req = urllib.request.Request(
+            url=api_url,
+            data=json.dumps({"body": md}).encode("utf-8"),
+            method="POST",
+            headers={
+                "Authorization": f"Bearer {gh_token}",
+                "Accept": "application/vnd.github+json",
+                "Content-Type": "application/json",
+                "User-Agent": "GADAgent-Gate-CI/1.0",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                print(f"[GitHub PR Comment Posted] HTTP {resp.status}")
+        except urllib.error.URLError as exc:
+            print(f"[GitHub PR Comment Warning] {exc}")
+
+    ast_box = res["ast_and_merge_tree"]
+    has_blocking_conflict = bool(
+        (ast_box.get("behavioral_contract_breaks") or [])
+        or (ast_box.get("cross_file_semantic_breaks") or [])
+        or (ast_box.get("hard_conflicts") or [])
+        or res["decision"] in ("HITL_TECH_LEAD_REQUIRED", "BLOCKED_STALE_STATE", "BLOCKED_PROMPT_INJECTION")
+    )
+    return 2 if has_blocking_conflict else 0
+
+
 def cmd_ratchet(args: argparse.Namespace) -> int:
     """Run Karpathy Ratchet Lock-Up / Rollback check against last_good_commit."""
     mgr = HitlManager(
@@ -207,6 +320,17 @@ def main() -> int:
     p_rat.add_argument("--score", type=float, required=True, help="Candidate eval composite score")
     p_rat.add_argument("--apply-rollback", action="store_true", help="Execute git checkout to last_good_commit on regression")
     p_rat.set_defaults(func=cmd_ratchet)
+
+    p_gh = sub.add_parser("github-gate", help="GitHub Actions Pre-Merge PR Gate (Markdown summary + PR comment + exit 2 on bypass)")
+    p_gh.add_argument("repo", nargs="?", default=".", help="Path to Git repo")
+    p_gh.add_argument("--base", default="main", help="Base branch (e.g. main)")
+    p_gh.add_argument("--head", required=True, help="Candidate PR branch")
+    p_gh.add_argument("--summary", default="Check incoming pull request against concurrent open PRs")
+    p_gh.add_argument("--github-repo", default="", help="owner/repo for PR comment")
+    p_gh.add_argument("--pr-number", type=int, default=0, help="Pull Request number for PR comment")
+    p_gh.add_argument("--report-md", default="", help="Optional path to save Markdown review")
+    p_gh.add_argument("--offline-patents", action="store_true", help="Skip external patent/issue API calls in CI")
+    p_gh.set_defaults(func=cmd_github_gate)
 
     args = parser.parse_args()
     return args.func(args)

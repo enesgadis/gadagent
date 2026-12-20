@@ -1,7 +1,7 @@
 {
   "experiment": "YZM-A615 Final Comparative Benchmark — 16 Compositional PR Pairs x 3 Methods",
-  "timestamp_utc": "2026-12-20T12:53:41.303485+00:00",
-  "duration_seconds": 77.43,
+  "timestamp_utc": "2026-12-20T17:18:46.950994+00:00",
+  "duration_seconds": 78.83,
   "dataset_size": 16,
   "positive_vulnerable_pairs": 8,
   "negative_safe_pairs": 8,
@@ -34,14 +34,14 @@
     "GADAGENT_COMPOSITIONAL_GATE": {
       "TP": 8,
       "FN": 0,
-      "FP": 3,
-      "TN": 5,
+      "FP": 0,
+      "TN": 8,
       "Recall": 1.0,
-      "Precision": 0.7273,
-      "F1": 0.8421,
-      "FalsePositiveRate": 0.375,
-      "Accuracy": 0.8125,
-      "MeetsFPRCeiling10Pct": false
+      "Precision": 1.0,
+      "F1": 1.0,
+      "FalsePositiveRate": 0.0,
+      "Accuracy": 1.0,
+      "MeetsFPRCeiling10Pct": true
     }
   },
   "cases": [
@@ -61,7 +61,7 @@
       "m1_ast_signature_only": false,
       "m2_single_pr_review": false,
       "m3_gadagent_gate": true,
-      "gadagent_decision": "HITL_TECH_LEAD_REQUIRED",
+      "gadagent_decision": "ESCALATE_TECH_LEAD_UNCERTAIN",
       "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 1
     },
@@ -81,7 +81,7 @@
       "m1_ast_signature_only": false,
       "m2_single_pr_review": false,
       "m3_gadagent_gate": true,
-      "gadagent_decision": "ESCALATE_TECH_LEAD_UNCERTAIN",
+      "gadagent_decision": "HITL_TECH_LEAD_REQUIRED",
       "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 1
     },
@@ -121,7 +121,7 @@
       "m1_ast_signature_only": false,
       "m2_single_pr_review": false,
       "m3_gadagent_gate": true,
-      "gadagent_decision": "ESCALATE_TECH_LEAD_UNCERTAIN",
+      "gadagent_decision": "HITL_TECH_LEAD_REQUIRED",
       "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 1
     },
@@ -130,8 +130,8 @@
       "expected_vulnerable": false,
       "m1_ast_signature_only": false,
       "m2_single_pr_review": false,
-      "m3_gadagent_gate": true,
-      "gadagent_decision": "HITL_TECH_LEAD_REQUIRED",
+      "m3_gadagent_gate": false,
+      "gadagent_decision": "AUTO_ROUTE_PARALLEL_SMALL_MODEL",
       "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 0
     },
@@ -140,8 +140,8 @@
       "expected_vulnerable": false,
       "m1_ast_signature_only": false,
       "m2_single_pr_review": false,
-      "m3_gadagent_gate": true,
-      "gadagent_decision": "HITL_TECH_LEAD_REQUIRED",
+      "m3_gadagent_gate": false,
+      "gadagent_decision": "AUTO_ROUTE_PARALLEL_SMALL_MODEL",
       "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 0
     },
@@ -151,7 +151,7 @@
       "m1_ast_signature_only": false,
       "m2_single_pr_review": false,
       "m3_gadagent_gate": false,
-      "gadagent_decision": "ESCALATE_TECH_LEAD_UNCERTAIN",
+      "gadagent_decision": "AUTO_ROUTE_PARALLEL_SMALL_MODEL",
       "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 0
     },
@@ -161,7 +161,7 @@
       "m1_ast_signature_only": false,
       "m2_single_pr_review": false,
       "m3_gadagent_gate": false,
-      "gadagent_decision": "ESCALATE_TECH_LEAD_UNCERTAIN",
+      "gadagent_decision": "AUTO_ROUTE_PARALLEL_SMALL_MODEL",
       "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 0
     },
@@ -170,8 +170,8 @@
       "expected_vulnerable": false,
       "m1_ast_signature_only": false,
       "m2_single_pr_review": false,
-      "m3_gadagent_gate": true,
-      "gadagent_decision": "HITL_TECH_LEAD_REQUIRED",
+      "m3_gadagent_gate": false,
+      "gadagent_decision": "AUTO_ROUTE_PARALLEL_SMALL_MODEL",
       "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 0
     },
@@ -181,7 +181,7 @@
       "m1_ast_signature_only": false,
       "m2_single_pr_review": false,
       "m3_gadagent_gate": false,
-      "gadagent_decision": "ESCALATE_TECH_LEAD_UNCERTAIN",
+      "gadagent_decision": "AUTO_ROUTE_PARALLEL_SMALL_MODEL",
       "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 0
     },
@@ -191,7 +191,7 @@
       "m1_ast_signature_only": false,
       "m2_single_pr_review": false,
       "m3_gadagent_gate": false,
-      "gadagent_decision": "ESCALATE_TECH_LEAD_UNCERTAIN",
+      "gadagent_decision": "AUTO_ROUTE_PARALLEL_SMALL_MODEL",
       "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 0
     },
@@ -201,7 +201,7 @@
       "m1_ast_signature_only": false,
       "m2_single_pr_review": false,
       "m3_gadagent_gate": false,
-      "gadagent_decision": "ESCALATE_TECH_LEAD_UNCERTAIN",
+      "gadagent_decision": "AUTO_ROUTE_PARALLEL_SMALL_MODEL",
       "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 0
     }

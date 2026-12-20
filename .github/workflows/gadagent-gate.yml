@@ -1,0 +1,69 @@
+name: GADAgent-Gate Pre-Merge PR Check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  compositional-pr-gate:
+    name: Birleşik PR Yetki & Sözleşme Kapısı
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with all concurrent branches
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12 (stdlib-only, zero pip runtime deps)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Materialize remote concurrent PR/agent branches locally
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch origin "+refs/pull/*/head:refs/heads/agent-pr-*" || true
+          for br in $(git branch -r | grep -E 'origin/(agent-|cand-)' | sed 's|origin/||'); do
+            git branch -f "$br" "origin/$br" || true
+          done
+          git branch -f "${{ github.head_ref }}" "HEAD"
+          git branch -f "${{ github.base_ref }}" "origin/${{ github.base_ref }}"
+
+      - name: Run GADAgent-Gate on Pull Request
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          EPO_CONSUMER_KEY: ${{ secrets.EPO_CONSUMER_KEY }}
+          EPO_CONSUMER_SECRET: ${{ secrets.EPO_CONSUMER_SECRET }}
+        run: |
+          python gadagent.py github-gate . \
+            --base "${{ github.base_ref }}" \
+            --head "${{ github.head_ref }}" \
+            --summary "${{ github.event.pull_request.title }}" \
+            --github-repo "${{ github.repository }}" \
+            --pr-number "${{ github.event.pull_request.number }}"
+
+      - name: Run 3-Step Ayşe/Mehmet Live Compositional Bypass Verification (Manual Dispatch)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          EPO_CONSUMER_KEY: ${{ secrets.EPO_CONSUMER_KEY }}
+          EPO_CONSUMER_SECRET: ${{ secrets.EPO_CONSUMER_SECRET }}
+        run: |
+          python faz2/demo_ayse_mehmet.py
+          python faz2/build_scenarios.py
+          set +e
+          python gadagent.py github-gate senaryolar/01_ayse_mehmet_yetki_acigi \
+            --base main \
+            --head cand-mehmet/delete-customer \
+            --summary "DELETE /customers/{id} uç noktasını ekle ve require_admin ile koru"
+          CODE=$?
+          set -e
+          echo "Gate exit code on vulnerable Ayşe/Mehmet pair: $CODE (expected 2 = BLOCKED)"
+          test "$CODE" -eq 2

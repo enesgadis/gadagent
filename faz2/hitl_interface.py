@@ -889,6 +889,84 @@ def _load_demo_scenarios() -> list[dict[str, str]]:
         return []
 
 
+def _clone_or_sync_github_repo(raw_url: str) -> Path | None:
+    """Safely clone/fetch a GitHub repo + its open PR heads into %APPDATA%\\GADAgent\\github_repos."""
+    cleaned = raw_url.strip()
+    m = re.fullmatch(r"(?:https://github\.com/)?([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?", cleaned)
+    if not m:
+        return None
+    slug = m.group(1)
+    https_url = f"https://github.com/{slug}.git"
+    appdata = Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming"))
+    cache_root = appdata / "GADAgent" / "github_repos"
+    cache_root.mkdir(parents=True, exist_ok=True)
+    dest = (cache_root / slug.replace("/", "__")).resolve()
+    no_win = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+    if not (dest / ".git").exists():
+        res = subprocess.run(
+            ["git", "clone", "--no-single-branch", https_url, str(dest)],
+            capture_output=True,
+            text=True,
+            timeout=45,
+            shell=False,
+            stdin=subprocess.DEVNULL,
+            creationflags=no_win,
+        )
+        if res.returncode != 0:
+            return None
+    else:
+        subprocess.run(
+            ["git", "-C", str(dest), "fetch", "--all", "--prune"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            shell=False,
+            stdin=subprocess.DEVNULL,
+            creationflags=no_win,
+        )
+
+    # Fetch open GitHub Pull Requests as local pr-<number> branches!
+    subprocess.run(
+        ["git", "-C", str(dest), "fetch", "origin", "+refs/pull/*/head:refs/heads/pr-*"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        shell=False,
+        stdin=subprocess.DEVNULL,
+        creationflags=no_win,
+    )
+
+    # Materialize remote branches locally (up to 15) so IDE branch selector lists them
+    rb = subprocess.run(
+        ["git", "-C", str(dest), "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/"],
+        capture_output=True,
+        text=True,
+        timeout=10,
+        shell=False,
+        stdin=subprocess.DEVNULL,
+        creationflags=no_win,
+    )
+    if rb.returncode == 0:
+        for line in rb.stdout.splitlines()[:15]:
+            short = line.strip()
+            if not short.startswith("origin/"):
+                continue
+            bname = short[len("origin/"):]
+            if bname in ("HEAD", "main", "master"):
+                continue
+            subprocess.run(
+                ["git", "-C", str(dest), "branch", "-f", bname, short],
+                capture_output=True,
+                text=True,
+                timeout=8,
+                shell=False,
+                stdin=subprocess.DEVNULL,
+                creationflags=no_win,
+            )
+    return dest
+
+
 def create_web_server(
     manager: HitlManager,
     host: str = "127.0.0.1",
@@ -1549,6 +1627,10 @@ def create_web_server(
       {scenario_select_block}
       <form method="POST" action="/select_repo" style="display:inline;margin:0;">
         <button type="submit" id="btn-select-repo" class="jump-link" title="Windows dosya yöneticisinden başka bir klasör veya Git deposu seç">Klasör Seç</button>
+      </form>
+      <form method="POST" action="/clone_github_repo" style="display:inline-flex;align-items:center;gap:4px;margin:0;">
+        <input type="text" name="github_url" placeholder="owner/repo (GitHub PR çek)" title="Herhangi bir GitHub deposunu ve açık PR'larını çekip tara" style="width:165px;padding:2px 6px;font-size:11.5px;background:#1b2028;color:#e6edf3;border:1px solid #2a313a;border-radius:4px;"/>
+        <button type="submit" class="jump-link" title="GitHub deposunu ve açık PR dallarını indir">GitHub Çek</button>
       </form>
       <span class="kv-badge">{SVG_BRANCH}<span>Dal:</span> <b id="top-branch-label" class="mono">{html.escape(default_selected_branch)}</b></span>
     </div>
@@ -2348,6 +2430,14 @@ def create_web_server(
                     active_repo = picked
                     last_preview.clear()
                     last_form_state["task_summary"] = _default_summary_for_repo(active_repo)
+                    _save_last_repo_config(active_repo)
+            elif self.path == "/clone_github_repo":
+                gh_url = form.get("github_url", [""])[0].strip()
+                cloned = _clone_or_sync_github_repo(gh_url) if gh_url else None
+                if cloned is not None and cloned.exists():
+                    active_repo = cloned
+                    last_preview.clear()
+                    last_form_state["task_summary"] = f"GitHub PR / dal birleşik yetki ve sözleşme taraması ({cloned.name})"
                     _save_last_repo_config(active_repo)
             elif self.path == "/init_empty_repo":
                 if not (active_repo / ".git").exists():

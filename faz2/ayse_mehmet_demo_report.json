@@ -6,7 +6,7 @@
     "repo_id": "ayse_mehmet_repo",
     "base_branch": "main",
     "current_branch": "main",
-    "latest_commit_timestamp": "2026-12-20T13:10:10+00:00",
+    "latest_commit_timestamp": "2026-12-20T17:14:06+00:00",
     "worktrees": [
       {
         "path": "C:/gadagent/faz2/ayse_mehmet_repo",
@@ -16,7 +16,7 @@
     "active_agent_branches": [
       {
         "branch": "agent-ayse/require-admin-bool",
-        "last_commit": "2026-12-20 16:10:09 +0300",
+        "last_commit": "2026-12-20 20:14:06 +0300",
         "touched_files": [
           "app/admin_panel.py",
           "app/auth.py"
@@ -24,7 +24,7 @@
       },
       {
         "branch": "cand-mehmet/delete-customer",
-        "last_commit": "2026-12-20 16:10:10 +0300",
+        "last_commit": "2026-12-20 20:14:06 +0300",
         "touched_files": [
           "app/customers.py",
           "tests/test_delete_customer.py"
@@ -145,31 +145,31 @@
     },
     "system1_summary": {
       "improving": {
-        "option": "param_39_task_productivity",
-        "prob": 0.23701360519666212,
-        "gap": 0.0169
+        "option": "param_35_routing_adaptability",
+        "prob": 0.3068838210341688,
+        "gap": 0.0438
       },
       "worsening": {
-        "option": "param_27_merge_reliability",
-        "prob": 0.6555350002167667,
-        "gap": 0.4296
+        "option": "param_31_regression_harm",
+        "prob": 0.9829253868494144,
+        "gap": 0.9712
       },
       "strategy": {
         "option": "hitl_review_first",
-        "prob": 0.8575746285055531,
-        "gap": 0.7406
+        "prob": 0.956519625477274,
+        "gap": 0.9279
       },
-      "info_sufficiency": 0.8837854656460783,
-      "conflict_risk": 0.9726412966192416,
+      "info_sufficiency": 0.9237150462345138,
+      "conflict_risk": 0.99,
       "severity_score": 5.0
     },
     "dependent_chain_a_to_b": {
       "stage_A_diagnosis": {
-        "status": "CONTRADICTION_DETECTED:param_39_task_productivity_vs_param_27_merge_reliability",
-        "info_sufficiency": 0.8837854656460783,
-        "conflict_risk": 0.9726412966192416,
-        "improving_param": "param_39_task_productivity",
-        "worsening_param": "param_27_merge_reliability"
+        "status": "CONTRADICTION_DETECTED:param_35_routing_adaptability_vs_param_31_regression_harm",
+        "info_sufficiency": 0.9237150462345138,
+        "conflict_risk": 0.99,
+        "improving_param": "param_35_routing_adaptability",
+        "worsening_param": "param_31_regression_harm"
       },
       "stage_B_routing": {
         "conditioned_on": "stage_A_diagnosis",
@@ -180,50 +180,37 @@
     },
     "clarifying_questions": [],
     "failure_flags": [
-      "LOW_CONFIDENCE:q_improving_param:0.24",
-      "AMBIGUITY_GAP_BELOW_MIN:q_improving_param:0.02",
-      "LOW_CONFIDENCE:q_worsening_param:0.66",
+      "LOW_CONFIDENCE:q_improving_param:0.31",
+      "AMBIGUITY_GAP_BELOW_MIN:q_improving_param:0.04",
       "FILE_LOCK_CONFLICT:__behavioral_auth_contract__/app/auth.py::require_admin",
-      "CONFLICT_RISK_HIGH:0.97>=0.30",
+      "CONFLICT_RISK_HIGH:0.99>=0.30",
       "SEVERITY_HIGH:5.00>=3.50"
     ],
     "triz_resolution": {
       "lookup_mode": "EXACT_ALTSHULLER_39X39",
       "matrix_cell": [
-        39,
-        27
+        35,
+        31
       ],
       "improving": {
-        "id": 39,
-        "en": "Safe Delivery Productivity per Dollar",
-        "tr": "Birim Bütçe Başına Güvenli Teslimat Verimliliği",
-        "iso": "Performance Efficiency",
-        "domain": "Harcanan dolar başına hatasız tamamlanan görev sayısı"
+        "id": 35,
+        "en": "Adaptive Model Routing Flexibility",
+        "tr": "Uyarlanabilir Model Yönlendirme Esnekliği",
+        "iso": "Flexibility",
+        "domain": "Görev riskine göre küçük/büyük model ve eşik değişimi"
       },
       "worsening": {
-        "id": 27,
-        "en": "Merge & Contract Reliability",
-        "tr": "Birleştirme ve Sözleşme Güvenilirliği",
-        "iso": "Reliability",
-        "domain": "Çakışmasız merge ve çapraz-dosya sözleşme bütünlüğü"
+        "id": 31,
+        "en": "Agent-Induced Bugs & Vulnerabilities",
+        "tr": "Ajan Kaynaklı Hata ve Güvenlik Zafiyeti",
+        "iso": "Security",
+        "domain": "Paralel ajanların ürettiği regresyon ve auth kırılmaları"
       },
       "principles": [
         {
-          "id": 1,
-          "name_en": "Segmentation",
-          "name_tr": "Bölümleme",
-          "architectural_action": "Ortak dosyayı veya görevi çakışmayan modüllere/alt-görevlere böl; her ajana ayrık dosya dilimi ata.",
-          "patent_keywords": [
-            "task partitioning",
-            "lock sharding",
-            "disjoint file ownership",
-            "AST module splitting"
-          ]
-        },
-        {
           "id": 35,
-          "name_en": "Parameter changes",
-          "name_tr": "Parametre değişimi",
+          "name_en": "Dynamic Parameter Adaptation",
+          "name_tr": "Dinamik Eşik ve Model Uyarlama",
           "architectural_action": "Risk/bütçe durumuna göre model boyutu, paralellik seviyesi ve onay eşiği (HITL) parametrelerini dinamik değiştir.",
           "patent_keywords": [
             "adaptive model selection",
@@ -232,24 +219,36 @@
           ]
         },
         {
-          "id": 10,
-          "name_en": "Preliminary action",
-          "name_tr": "Önceden eylem",
-          "architectural_action": "Paralel çalıştırmadan önce paylaşımlı arayüz (interface/schema) değişikliğini önden sabitle ve kilit haritasını güncelle.",
+          "id": 2,
+          "name_en": "Separation / Contract Extraction",
+          "name_tr": "Ayırma / Sözleşme Ayrıştırma",
+          "architectural_action": "Hata fırlatan yetki koruyucusu ile boolean sorguyu birbirinden ayır (ör. require_admin hata fırlatmaya devam etsin, True/False dönen yeni fonksiyon is_admin olsun); çakışan modülü paralel havuzdan ayıkla.",
           "patent_keywords": [
-            "pre-commit lock acquisition",
-            "contract-first branching",
-            "proactive conflict detection"
+            "authorization guard separation",
+            "contract extraction",
+            "conflict isolation",
+            "selective serialization"
           ]
         },
         {
-          "id": 38,
-          "name_en": "Strong oxidants",
-          "name_tr": "Güçlü oksitleyiciler / Hızlandırılmış ortam",
-          "architectural_action": "Yalnızca doğrulanmış düşük-riskli izole görevlerde agresif paralel küçük-model yürütmeyi etkinleştir.",
+          "id": 40,
+          "name_en": "Hybrid Neuro-Symbolic Gate",
+          "name_tr": "Hibrit Nöro-Sembolik Kapı",
+          "architectural_action": "Tek bir LLM'e güvenmek yerine gemini-decision-1 + Davranışsal AST + Yazılım TRIZ + Tech Lead hibrit mimarisini birleştir.",
           "patent_keywords": [
-            "verified fast-path parallelization",
-            "speculative isolated execution"
+            "hybrid neuro-symbolic routing",
+            "deterministic-probabilistic guardrail"
+          ]
+        },
+        {
+          "id": 26,
+          "name_en": "Copying",
+          "name_tr": "Kopyalama",
+          "architectural_action": "Ham kaynak kodunu göndermek yerine hafif metadata özet kopyası ve izole git worktree kopyası üzerinde çalış.",
+          "patent_keywords": [
+            "copy-on-write workspace",
+            "metadata-only proxy",
+            "privacy-preserving routing"
           ]
         }
       ],
@@ -260,7 +259,7 @@
           "epo_ops_live_biblio",
           "github_issues_live"
         ],
-        "latency_ms": 3776.61,
+        "latency_ms": 2584.4,
         "match_count": 4,
         "matches": [
           {
@@ -306,12 +305,12 @@
             "source": "epo_ops_live_biblio",
             "url": "https://worldwide.espacenet.com/patent/search?q=pn%3DUS12831543B1",
             "google_patents_url": "https://patents.google.com/patent/US12831543B1/en",
-            "principle_id": 1,
-            "principle_name": "#1 Segmentation (Bölümleme)",
+            "principle_id": 35,
+            "principle_name": "#35 Dynamic Parameter Adaptation (Dinamik Eşik ve Model Uyarlama)",
             "cpc_codes": [
               "G06F8/71"
             ],
-            "architectural_transfer": "GADAgent-Gate Transferi (#1 Segmentation (Bölümleme)): Deterministik Git merge-tree + Python AST sözleşme kontrolü ile TRIZ #1 ilkesini birleştirerek çoklu-ajan çakışma ve güvenlik riskini birleştirme öncesinde kes.",
+            "architectural_transfer": "GADAgent-Gate Transferi (#35 Dynamic Parameter Adaptation (Dinamik Eşik ve Model Uyarlama)): Deterministik Git merge-tree + Python AST sözleşme kontrolü ile TRIZ #35 ilkesini birleştirerek çoklu-ajan çakışma ve güvenlik riskini birleştirme öncesinde kes.",
             "query_used": "cpc=\"G06F8/71\" AND (txt=\"merge\" OR txt=\"concurrency\" OR txt=\"version control\" OR txt=\"security\" OR txt=\"routing\")",
             "evidence_tier": "secondary"
           },
@@ -324,36 +323,20 @@
             "source": "epo_ops_live_biblio",
             "url": "https://worldwide.espacenet.com/patent/search?q=pn%3DUS20260397608A1",
             "google_patents_url": "https://patents.google.com/patent/US20260397608A1/en",
-            "principle_id": 1,
-            "principle_name": "#1 Segmentation (Bölümleme)",
+            "principle_id": 35,
+            "principle_name": "#35 Dynamic Parameter Adaptation (Dinamik Eşik ve Model Uyarlama)",
             "cpc_codes": [
               "G06F8/71"
             ],
-            "architectural_transfer": "GADAgent-Gate Transferi (#1 Segmentation (Bölümleme)): Deterministik Git merge-tree + Python AST sözleşme kontrolü ile TRIZ #1 ilkesini birleştirerek çoklu-ajan çakışma ve güvenlik riskini birleştirme öncesinde kes.",
+            "architectural_transfer": "GADAgent-Gate Transferi (#35 Dynamic Parameter Adaptation (Dinamik Eşik ve Model Uyarlama)): Deterministik Git merge-tree + Python AST sözleşme kontrolü ile TRIZ #35 ilkesini birleştirerek çoklu-ajan çakışma ve güvenlik riskini birleştirme öncesinde kes.",
             "query_used": "cpc=\"G06F8/71\" AND (txt=\"merge\" OR txt=\"concurrency\" OR txt=\"version control\" OR txt=\"security\" OR txt=\"routing\")",
             "evidence_tier": "secondary"
           }
         ],
         "query_seeds": [
           {
-            "principle_id": 1,
-            "principle_name": "#1 Segmentation (Bölümleme)",
-            "boolean_query": "(\"multi-agent\" OR \"concurrent software\" OR \"distributed version control\") AND (\"task partitioning\" OR \"lock sharding\" OR \"disjoint file ownership\" OR \"AST module splitting\") AND (\"merge conflict prevention\")",
-            "cpc_hints": [
-              "G06F8/71",
-              "G06F9/52",
-              "G06F9/50",
-              "H04L67/10"
-            ],
-            "target_sources": [
-              "lens.org",
-              "epo_ops",
-              "google_patents"
-            ]
-          },
-          {
             "principle_id": 35,
-            "principle_name": "#35 Parameter changes (Parametre değişimi)",
+            "principle_name": "#35 Dynamic Parameter Adaptation (Dinamik Eşik ve Model Uyarlama)",
             "boolean_query": "(\"multi-agent\" OR \"concurrent software\" OR \"distributed version control\") AND (\"adaptive model selection\" OR \"dynamic concurrency limit\" OR \"cost-tier switching\") AND (\"merge conflict prevention\")",
             "cpc_hints": [
               "G06F8/71",
@@ -368,9 +351,9 @@
             ]
           },
           {
-            "principle_id": 10,
-            "principle_name": "#10 Preliminary action (Önceden eylem)",
-            "boolean_query": "(\"multi-agent\" OR \"concurrent software\" OR \"distributed version control\") AND (\"pre-commit lock acquisition\" OR \"contract-first branching\" OR \"proactive conflict detection\") AND (\"merge conflict prevention\")",
+            "principle_id": 2,
+            "principle_name": "#2 Separation / Contract Extraction (Ayırma / Sözleşme Ayrıştırma)",
+            "boolean_query": "(\"multi-agent\" OR \"concurrent software\" OR \"distributed version control\") AND (\"authorization guard separation\" OR \"contract extraction\" OR \"conflict isolation\" OR \"selective serialization\") AND (\"merge conflict prevention\")",
             "cpc_hints": [
               "G06F8/71",
               "G06F9/52",
@@ -384,9 +367,25 @@
             ]
           },
           {
-            "principle_id": 38,
-            "principle_name": "#38 Strong oxidants (Güçlü oksitleyiciler / Hızlandırılmış ortam)",
-            "boolean_query": "(\"multi-agent\" OR \"concurrent software\" OR \"distributed version control\") AND (\"verified fast-path parallelization\" OR \"speculative isolated execution\") AND (\"merge conflict prevention\")",
+            "principle_id": 40,
+            "principle_name": "#40 Hybrid Neuro-Symbolic Gate (Hibrit Nöro-Sembolik Kapı)",
+            "boolean_query": "(\"multi-agent\" OR \"concurrent software\" OR \"distributed version control\") AND (\"hybrid neuro-symbolic routing\" OR \"deterministic-probabilistic guardrail\") AND (\"merge conflict prevention\")",
+            "cpc_hints": [
+              "G06F8/71",
+              "G06F9/52",
+              "G06F9/50",
+              "H04L67/10"
+            ],
+            "target_sources": [
+              "lens.org",
+              "epo_ops",
+              "google_patents"
+            ]
+          },
+          {
+            "principle_id": 26,
+            "principle_name": "#26 Copying (Kopyalama)",
+            "boolean_query": "(\"multi-agent\" OR \"concurrent software\" OR \"distributed version control\") AND (\"copy-on-write workspace\" OR \"metadata-only proxy\" OR \"privacy-preserving routing\") AND (\"merge conflict prevention\")",
             "cpc_hints": [
               "G06F8/71",
               "G06F9/52",
@@ -400,25 +399,27 @@
             ]
           }
         ],
-        "errors": []
+        "errors": [
+          "EPO_OPS_ERROR:HTTP Error 403: Forbidden"
+        ]
       }
     },
     "eval_record": {
-      "timestamp_utc": "2026-12-20T13:10:19.752513+00:00",
+      "timestamp_utc": "2026-12-20T17:14:14.840674+00:00",
       "scenario_id": "REAL_GIT::cand-mehmet/delete-customer",
       "model_id": "google/gemini-decision-1",
       "execution_mode": "LIVE_GEMINI_DECISIONS_API",
       "output_tokens": 0,
-      "input_tokens": 1288,
-      "state_hash": "164a7de862c1392119e2e1c075580b9a2cd6a158d7fe2333761f4204a5d89bea",
-      "question_hash": "ead072b9ee594ddad90ac79b8e0206673e56ab9f03322861bf0114d92c5b8a0a",
+      "input_tokens": 1625,
+      "state_hash": "db23cdd6b7c43cf356da7223e0bc782dbe63bda66bc9259c1703f29091178753",
+      "question_hash": "650ccac1126da830e22ebdb9a4105f89a321ef521119774a77be061ef0ae947b",
       "dependent_chain": {
         "stage_A_diagnosis": {
-          "status": "CONTRADICTION_DETECTED:param_39_task_productivity_vs_param_27_merge_reliability",
-          "info_sufficiency": 0.8837854656460783,
-          "conflict_risk": 0.9726412966192416,
-          "improving_param": "param_39_task_productivity",
-          "worsening_param": "param_27_merge_reliability"
+          "status": "CONTRADICTION_DETECTED:param_35_routing_adaptability_vs_param_31_regression_harm",
+          "info_sufficiency": 0.9237150462345138,
+          "conflict_risk": 0.99,
+          "improving_param": "param_35_routing_adaptability",
+          "worsening_param": "param_31_regression_harm"
         },
         "stage_B_routing": {
           "conditioned_on": "stage_A_diagnosis",
@@ -428,69 +429,68 @@
         }
       },
       "answers": {
-        "q_worsening_param": {
+        "q_execution_strategy": {
           "type": "choice",
-          "choice": "param_27_merge_reliability",
+          "choice": "hitl_review_first",
           "probabilities": {
-            "other_none": 0.008338180423931611,
-            "param_31_regression_harm": 0.22594656085348733,
-            "param_22_token_budget_loss": 0.008264129056636225,
-            "param_36_orchestration_complexity": 0.10191612944917819,
-            "param_27_merge_reliability": 0.6555350002167667
+            "hitl_review_first": 0.956519625477274,
+            "sequential_locked": 0.028641033287165347,
+            "branch_sandbox_isolate": 0.008476097029284028,
+            "other_none": 0.000945666653748156,
+            "parallel_small_model": 0.005417577552528657
           }
         },
         "q_severity_score": {
           "type": "choice",
           "choice": null,
           "probabilities": {
-            "4": 0.19693461638178986,
-            "3": 0.6749312214252402,
-            "1": 0.02114117114326721,
-            "2": 0.10002743368742754,
-            "0": 0.006965557362275136
-          }
-        },
-        "q_execution_strategy": {
-          "type": "choice",
-          "choice": "hitl_review_first",
-          "probabilities": {
-            "parallel_small_model": 0.007031694157309498,
-            "other_none": 0.001857727386503762,
-            "branch_sandbox_isolate": 0.016579865699206026,
-            "sequential_locked": 0.11695608425142755,
-            "hitl_review_first": 0.8575746285055531
+            "4": 0.8466202926718029,
+            "1": 0.006824130659133799,
+            "0": 0.0032208975272377148,
+            "3": 0.12023374646609912,
+            "2": 0.023100932675726375
           }
         },
         "q_info_sufficiency": {
           "type": "noul",
-          "noul": 0.8837854656460783,
-          "probability_yes": 0.8837854656460783
+          "noul": 0.9237150462345138,
+          "probability_yes": 0.9237150462345138
         },
-        "q_conflict_risk": {
-          "type": "noul",
-          "noul": 0.9726412966192416,
-          "probability_yes": 0.9726412966192416
+        "q_worsening_param": {
+          "type": "choice",
+          "choice": "param_31_regression_harm",
+          "probabilities": {
+            "other_none": 0.0012503489937054641,
+            "param_31_regression_harm": 0.9829253868494144,
+            "param_27_merge_reliability": 0.011693149431515915,
+            "param_22_token_budget_loss": 0.0016878222871536215,
+            "param_36_orchestration_complexity": 0.0024432924382106836
+          }
         },
         "q_improving_param": {
           "type": "choice",
-          "choice": "param_39_task_productivity",
+          "choice": "param_35_routing_adaptability",
           "probabilities": {
-            "other_none": 0.13416692814613387,
-            "param_9_parallel_speed": 0.19506250184927565,
-            "param_39_task_productivity": 0.23701360519666212,
-            "param_38_agent_autonomy": 0.22007731226890595,
-            "param_35_routing_adaptability": 0.21367965253902235
+            "param_39_task_productivity": 0.26304094302208225,
+            "other_none": 0.058864345614617855,
+            "param_9_parallel_speed": 0.1375918664500292,
+            "param_38_agent_autonomy": 0.23361902387910188,
+            "param_35_routing_adaptability": 0.3068838210341688
           }
+        },
+        "q_conflict_risk": {
+          "type": "noul",
+          "noul": 0.99,
+          "probability_yes": 0.99
         }
       },
-      "latency_ms": 592.43,
+      "latency_ms": 584.31,
       "cost_usd": 0.0,
       "failure_flags": [
-        "LOW_CONFIDENCE:q_improving_param:0.24",
-        "AMBIGUITY_GAP_BELOW_MIN:q_improving_param:0.02",
-        "LOW_CONFIDENCE:q_worsening_param:0.66",
+        "LOW_CONFIDENCE:q_improving_param:0.31",
+        "AMBIGUITY_GAP_BELOW_MIN:q_improving_param:0.04",
         "FILE_LOCK_CONFLICT:__behavioral_auth_contract__/app/auth.py::require_admin",
-        "CONFLICT_RISK_HIGH:0.97>=0.30",
+        "CONFLICT_RISK_HIGH:0.99>=0.30",
         "SEVERITY_HIGH:5.00>=3.50"
       ],
       "decision": "HITL_TECH_LEAD_REQUIRED"
@@ -503,7 +503,7 @@
         "data_collection": "deny",
         "zdr": true
       },
-      "state": "{\"repo_id\": \"ayse_mehmet_repo\", \"branch\": \"cand-mehmet/delete-customer\", \"task_id\": \"GIT-cand-mehmet-delete-customer\", \"task_summary\": \"Yeni delete_customer uç noktası ekle ve require_admin ile yetki kontrolü yap [AST_BEHAVIORAL_AUTH_BYPASS: app/customers.py:6 calls require_admin whose exception/guard behavior changed in agent-ayse/require-admin-bool]\", \"task_domain\": \"software_engineering\", \"requested_task_paths\": [\"__behavioral_auth_contract__/app/auth.py::require_admin\", \"app/customers.py\", \"tests/test_delete_customer.py\"], \"locked_paths\": [\"__behavioral_auth_contract__/app/auth.py::require_admin\", \"app/admin_panel.py\", \"app/auth.py\"], \"active_agents\": [\"agent-ayse/require-admin-bool\"], \"budget_remaining_usd\": 5.0, \"estimated_task_cost_usd\": 0.00106, \"state_timestamp\": \"2026-12-20T13:10:15.382394+00:00\"}",
+      "state": "{\"repo_id\": \"ayse_mehmet_repo\", \"branch\": \"cand-mehmet/delete-customer\", \"task_id\": \"GIT-cand-mehmet-delete-customer\", \"task_summary\": \"Yeni delete_customer uç noktası ekle ve require_admin ile yetki kontrolü yap [AST_BEHAVIORAL_AUTH_BYPASS: app/customers.py:6 calls require_admin whose exception/guard behavior changed in agent-ayse/require-admin-bool]\", \"task_domain\": \"software_engineering\", \"requested_task_paths\": [\"__behavioral_auth_contract__/app/auth.py::require_admin\", \"app/customers.py\", \"tests/test_delete_customer.py\"], \"locked_paths\": [\"__behavioral_auth_contract__/app/auth.py::require_admin\", \"app/admin_panel.py\", \"app/auth.py\"], \"active_agents\": [\"agent-ayse/require-admin-bool\"], \"cross_pr_verification\": {\"git_merge_clean\": true, \"hard_merge_conflicts_count\": 0, \"ast_signature_breaks_count\": 0, \"behavioral_auth_bypasses_count\": 1, \"triz1_disjoint_same_file_verified\": false, \"all_cross_pr_contracts_satisfied\": false}, \"budget_remaining_usd\": 5.0, \"estimated_task_cost_usd\": 0.00106, \"state_timestamp\": \"2026-12-20T17:14:11.670449+00:00\"}",
       "questions": {
         "q_info_sufficiency": {
           "type": "noul",
@@ -513,7 +513,7 @@
         "q_conflict_risk": {
           "type": "noul",
           "stage": "A",
-          "instructions": "Is there a non-trivial risk of file merge conflict, semantic collision, or token budget overrun if dispatched concurrently?"
+          "instructions": "When combined with active concurrent PRs/locks, does this change render an authorization/security check ineffective (compositional auth bypass), cause a file/symbol merge or signature conflict, or overrun token budget?"
         },
         "q_improving_param": {
           "type": "choice",
@@ -593,9 +593,17 @@
         "active_agents": [
           "agent-ayse/require-admin-bool"
         ],
+        "cross_pr_verification": {
+          "git_merge_clean": true,
+          "hard_merge_conflicts_count": 0,
+          "ast_signature_breaks_count": 0,
+          "behavioral_auth_bypasses_count": 1,
+          "triz1_disjoint_same_file_verified": false,
+          "all_cross_pr_contracts_satisfied": false
+        },
         "budget_remaining_usd": 5.0,
         "estimated_task_cost_usd": 0.00106,
-        "state_timestamp": "2026-12-20T13:10:15.382394+00:00"
+        "state_timestamp": "2026-12-20T17:14:11.670449+00:00"
       }
     }
   }

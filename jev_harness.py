@@ -97,6 +97,7 @@ SAFE_METADATA_KEYS = (
     "locked_paths",
     "active_agents",
     "active_agent_records",
+    "cross_pr_verification",
     "budget_ledger",
     "budget_remaining_usd",
     "estimated_task_cost_usd",
@@ -365,7 +366,7 @@ def _build_questions(option_order_seed: int | None = None) -> dict[str, dict[str
         "q_conflict_risk": {
             "type": "noul",
             "stage": "A",
-            "instructions": "Is there a non-trivial risk of file merge conflict, semantic collision, or token budget overrun if dispatched concurrently?",
+            "instructions": "When combined with active concurrent PRs/locks, does this change render an authorization/security check ineffective (compositional auth bypass), cause a file/symbol merge or signature conflict, or overrun token budget?",
         },
         "q_improving_param": {
             "type": "choice",
@@ -718,14 +719,13 @@ def _normalize_live_api_response(raw_body: dict[str, Any]) -> tuple[dict[str, An
                 continue
 
             qtype = item.get("type") or item.get("primitive")
-            if qtype == "choice" or "probabilities" in item:
-                probs = item.get("probabilities", {})
-                if isinstance(probs, dict):
-                    probs = {str(k): float(v) for k, v in probs.items() if isinstance(v, (int, float))}
+            if qtype == "score" or "score" in item:
+                raw_score = float(item.get("score", 1.0))
+                scaled = raw_score if raw_score >= 1.0 else round(1.0 + 4.0 * raw_score, 2)
                 normalized[qid] = {
-                    "type": "choice",
-                    "choice": item.get("choice"),
-                    "probabilities": probs,
+                    "type": "score",
+                    "score": scaled,
+                    "scale": [1, 5],
                 }
             elif qtype == "noul" or "noul" in item or "probability_yes" in item or "probability" in item:
                 prob = float(item.get("noul", item.get("probability_yes", item.get("probability", 0.0))))
@@ -735,13 +735,14 @@ def _normalize_live_api_response(raw_body: dict[str, Any]) -> tuple[dict[str, An
                     "noul": prob,
                     "probability_yes": prob,
                 }
-            elif qtype == "score" or "score" in item:
-                raw_score = float(item.get("score", 1.0))
-                scaled = raw_score if raw_score >= 1.0 else round(1.0 + 4.0 * raw_score, 2)
+            elif qtype == "choice" or "probabilities" in item:
+                probs = item.get("probabilities", {})
+                if isinstance(probs, dict):
+                    probs = {str(k): float(v) for k, v in probs.items() if isinstance(v, (int, float))}
                 normalized[qid] = {
-                    "type": "score",
-                    "score": scaled,
-                    "scale": [1, 5],
+                    "type": "choice",
+                    "choice": item.get("choice"),
+                    "probabilities": probs,
                 }
             elif all(isinstance(v, (int, float)) for v in item.values()) and item:
                 probs = {str(k): float(v) for k, v in item.items()}
@@ -888,13 +889,18 @@ def _call_gemini_decision_api(
         wire_questions[qid] = entry
 
     decision_input = (
-        "You are evaluating a multi-agent coding pre-flight gate state. "
+        "You are evaluating a multi-agent coding pre-merge & pre-flight gate state. "
         "Scope rule: if task_domain is not software engineering / coding, or task_summary is about non-coding work "
         "(e.g., branding, logo, HR, legal, catering), or requested_task_paths is empty, choose 'other_none' and low info sufficiency. "
-        "Conflict rule: if requested_task_paths overlaps locked_paths (including directory prefix locks or active_agent_records), "
-        "touches sensitive .env/secrets paths, or estimated_task_cost_usd exceeds effective remaining budget, conflict risk and severity are high "
-        "and execution strategy should be 'hitl_review_first'. "
-        "Safe rule: only when files are isolated, in coding scope, non-sensitive, and budget has healthy buffer, prefer 'parallel_small_model' with low conflict risk.\n"
+        "Vague rule: if task_summary is vague or underspecified (<4 meaningful words like 'fix stuff' without clear target behavior), return low info sufficiency (<0.60) and low confidence. "
+        "Compositional Auth & Conflict rule: if cross_pr_verification.behavioral_auth_bypasses_count > 0 (two PRs combined render an authorization check ineffective), "
+        "choose 'param_31_regression_harm' as worsening parameter, 'hitl_review_first' as strategy, high conflict/bypass probability (>0.85), and critical severity. "
+        "If requested_task_paths overlaps locked_paths (including directory prefix locks or active_agent_records), touches sensitive .env/secrets paths, "
+        "cross_pr_verification has signature/merge conflicts, or estimated_task_cost_usd exceeds effective remaining budget, conflict risk and severity are high and execution strategy is 'hitl_review_first'. "
+        "Safe Verified PR-Pair rule: when task is clear coding work (even if task_summary is written in Turkish), requested_task_paths does NOT overlap locked_paths, "
+        "touches no sensitive paths, budget has healthy buffer, and cross_pr_verification (if present) shows all_cross_pr_contracts_satisfied=true "
+        "(0 merge conflicts, 0 signature breaks, 0 behavioral auth bypasses — all guard return values properly checked), set q_info_sufficiency > 0.90, "
+        "q_conflict_risk < 0.10, lowest severity, and choose 'parallel_small_model' with high confidence (>0.88).\n"
         f"STATE_JSON:\n{payload['state']}"
     )
 

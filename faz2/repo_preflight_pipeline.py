@@ -110,6 +110,12 @@ def run_real_repo_preflight(
     # Real token & $/task cost measurement from actual code in candidate_branch
     cost_economy = estimate_real_task_cost(repo, candidate_branch, candidate_files)
 
+    all_contracts_clean = (
+        len(hard_conflicts) == 0
+        and len(semantic_breaks) == 0
+        and len(behavioral_breaks) == 0
+    )
+
     # Enrich task summary with deterministic AST findings (metadata only — NEVER raw source code!)
     enriched_summary = task_summary
     if behavioral_breaks:
@@ -128,6 +134,10 @@ def run_real_repo_preflight(
         enriched_summary += (
             f" [AST_DISJOINT_SYMBOLS_VERIFIED: clean git merge-tree on {sorted(set(segmented_safe_files))}]"
         )
+    elif all_contracts_clean:
+        enriched_summary += (
+            " [AST_CROSS_PR_CONTRACTS_VERIFIED_SAFE: clean git merge-tree, 0 signature breaks, 0 behavioral auth bypasses]"
+        )
 
     auto_state = {
         "repo_id": git_state["repo_id"],
@@ -138,6 +148,14 @@ def run_real_repo_preflight(
         "requested_task_paths": sorted(effective_requested_paths),
         "locked_paths": sorted(effective_locked_paths),
         "active_agents": [b["branch"] for b in other_branches],
+        "cross_pr_verification": {
+            "git_merge_clean": len(hard_conflicts) == 0,
+            "hard_merge_conflicts_count": len(hard_conflicts),
+            "ast_signature_breaks_count": len(semantic_breaks),
+            "behavioral_auth_bypasses_count": len(behavioral_breaks),
+            "triz1_disjoint_same_file_verified": bool(segmented_safe_files),
+            "all_cross_pr_contracts_satisfied": all_contracts_clean,
+        },
         "budget_remaining_usd": round(float(budget_remaining_usd), 5),
         "estimated_task_cost_usd": cost_economy["routed_small_model_cost_usd"],
         "state_timestamp": datetime.now(timezone.utc).isoformat(),
