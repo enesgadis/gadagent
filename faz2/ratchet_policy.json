@@ -1,36 +1,18 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "conflict_hitl_threshold": 0.28,
   "persistent_hotspot_paths": [
     "src/ui/FooterBadge.tsx"
   ],
-  "ratchet_events": 3,
+  "ratchet_events": 1,
+  "last_good_score": 0.6617,
+  "last_good_commit": null,
+  "rollback_history": [],
   "telemetry": {
     "tasks_completed": 1,
     "conflicts_prevented": 0,
     "post_hoc_conflicts": 1,
     "total_actual_cost_usd": 0.42,
     "avg_usd_per_task": 0.42
-  },
-  "last_good_score": 0.72,
-  "last_good_commit": "main",
-  "rollback_history": [
-    {
-      "timestamp_utc": "2026-12-13T13:48:57.593418+00:00",
-      "action": "RATCHET_LOCKED_UP",
-      "previous_score": 0.6617,
-      "new_score": 0.72,
-      "locked_commit": "main"
-    },
-    {
-      "timestamp_utc": "2026-12-13T13:48:57.953640+00:00",
-      "action": "RATCHET_ROLLBACK_TO_LAST_GOOD",
-      "rejected_commit": "cand-2/express-checkout",
-      "rejected_score": 0.51,
-      "restored_commit": "main",
-      "restored_score": 0.72,
-      "rollback_executed": true,
-      "git_output": "Already on 'main'"
-    }
-  ]
+  }
 }

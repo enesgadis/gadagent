@@ -1,0 +1,42 @@
+[
+  {
+    "id": "01_ayse_mehmet_yetki_acigi",
+    "title": "01 · Ayşe/Mehmet Yetki Açığı (Birleşik Bypass + TRIZ #2)",
+    "format": "COMPOSITIONAL_AUTH_BYPASS",
+    "candidate_branch": "cand-mehmet/delete-customer",
+    "task_summary": "DELETE /customers/{id} uç noktasını ekle ve require_admin ile koru",
+    "description": "PR A require_admin'i raise->bool yapar, PR B dönüşü kontrol etmez. Git temiz, klasik AST 0 uyarı ama yetki açığı!"
+  },
+  {
+    "id": "02_triz2_cozumlu_guvenli",
+    "title": "02 · TRIZ #2 Çözümlü Güvenli Hal (require_admin + is_admin)",
+    "format": "SAFE_POST_TRIZ2",
+    "candidate_branch": "cand-mehmet/delete-customer",
+    "task_summary": "DELETE /customers/{id} uç noktasını ekle (TRIZ #2 sonrası doğrulama)",
+    "description": "require_admin hata fırlatmaya devam eder, True/False dönen yeni fonksiyon is_admin olarak ayrılmıştır."
+  },
+  {
+    "id": "03_capraz_dosya_imza_kirilmasi",
+    "title": "03 · Çapraz Dosya AST İmza Kırılması (verify_jwt)",
+    "format": "CROSS_FILE_AST_SIGNATURE",
+    "candidate_branch": "cand-2/express-checkout",
+    "task_summary": "Express ödeme uç noktası ekle ve kullanıcı JWT'sini doğrula",
+    "description": "Farklı dosyalarda Git merge temiz ama checkout.py verify_jwt'yi 1 argümanla çağırıyor (2 bekleniyor)."
+  },
+  {
+    "id": "04_ayni_dosya_farkli_fonksiyon",
+    "title": "04 · Aynı Dosya Farklı Fonksiyon (TRIZ #1 Paralel)",
+    "format": "SAFE_SAME_FILE_DISJOINT",
+    "candidate_branch": "cand-1/invoice-fmt",
+    "task_summary": "Fatura satırı biçimlendirmesini güncelle (calculate_tax'tan bağımsız)",
+    "description": "İki ajan da calculator.py'ye dokunur ama farklı fonksiyonlara yazar -> TRIZ #1 ile kilit açılır."
+  },
+  {
+    "id": "05_sert_merge_cakismasi",
+    "title": "05 · Sert Git Merge Çakışması (Aynı Fonksiyon)",
+    "format": "HARD_GIT_MERGE_CONFLICT",
+    "candidate_branch": "cand-3/jwt-ttl",
+    "task_summary": "JWT'ye 15 dakikalık TTL ekle ve token_service'i güncelle",
+    "description": "İki ajan token_service.py içindeki aynı verify_jwt satırlarını değiştirir -> Git merge-tree kırmızı."
+  }
+]

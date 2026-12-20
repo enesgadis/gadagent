@@ -18,3 +18,5 @@ dist/
 *.spec
 ~$*
 faz2/ayse_mehmet_repo/
+senaryolar/*/
+!senaryolar/scenarios_manifest.json

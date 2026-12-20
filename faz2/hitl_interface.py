@@ -859,6 +859,36 @@ def _build_eval_viz_payload(
     }
 
 
+def _find_scenarios_dir() -> Path | None:
+    """Locate the bundled or workspace senaryolar/ directory."""
+    candidates: list[Path] = []
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        candidates.append(Path(sys._MEIPASS) / "senaryolar")
+    candidates.append(ROOT_DIR / "senaryolar")
+    for c in candidates:
+        if (c / "scenarios_manifest.json").exists():
+            return c
+    return None
+
+
+def _load_demo_scenarios() -> list[dict[str, str]]:
+    sdir = _find_scenarios_dir()
+    if sdir is None:
+        return []
+    try:
+        raw = json.loads((sdir / "scenarios_manifest.json").read_text(encoding="utf-8"))
+        out: list[dict[str, str]] = []
+        for item in raw:
+            repo_dir = (sdir / str(item.get("id", ""))).resolve()
+            if (repo_dir / ".git").exists():
+                entry = dict(item)
+                entry["path"] = str(repo_dir)
+                out.append(entry)
+        return out
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def create_web_server(
     manager: HitlManager,
     host: str = "127.0.0.1",
@@ -870,7 +900,13 @@ def create_web_server(
     from repo_preflight_pipeline import run_real_repo_preflight
 
     base_dir = manager.queue_path.parent
-    active_repo = (Path(repo_path) if repo_path else (base_dir / "sample_billing_repo")).resolve()
+    scenarios_list = _load_demo_scenarios()
+    default_repo_fallback = (
+        Path(scenarios_list[0]["path"])
+        if scenarios_list
+        else (base_dir / "sample_billing_repo")
+    )
+    active_repo = (Path(repo_path) if repo_path else default_repo_fallback).resolve()
     resolved_eval_report = (
         Path(eval_report_path) if eval_report_path else (base_dir / "eval_faz2_report.json")
     )
@@ -879,6 +915,9 @@ def create_web_server(
     last_preview: dict[str, Any] = {}
 
     def _default_summary_for_repo(repo_dir: Path) -> str:
+        for sc in _load_demo_scenarios():
+            if Path(sc["path"]).resolve() == repo_dir.resolve() and sc.get("task_summary"):
+                return str(sc["task_summary"])
         if repo_dir.name == "sample_billing_repo":
             return "Express ödeme uç noktası ekle ve kullanıcı JWT'sini doğrula"
         return "Aday daldaki değişiklikleri aktif ajan dallarıyla çakışma açısından tara"
@@ -1046,6 +1085,26 @@ def create_web_server(
             pending = list(latest_pending.values())
 
             policy = manager.ratchet.load()
+            # Scenario switcher options (C:\gadagent\senaryolar\)
+            scenario_items = _load_demo_scenarios()
+            scenario_opts_html = ['<option value="">— Senaryo Seç —</option>']
+            for sc in scenario_items:
+                sc_id = str(sc.get("id", ""))
+                sc_title = str(sc.get("title", sc_id))
+                sel = " selected" if Path(sc["path"]).resolve() == active_repo.resolve() else ""
+                scenario_opts_html.append(
+                    f'<option value="{html.escape(sc_id)}"{sel}>{html.escape(sc_title)}</option>'
+                )
+            scenario_select_block = (
+                '<form method="POST" action="/select_scenario" style="display:inline;margin:0;">'
+                '<select name="scenario_id" id="scenario-select" onchange="if(this.value)this.form.submit();" '
+                'title="Hazır final demo senaryoları arasında tek tıkla geçiş yap" '
+                'style="background:#1b2028;color:#e6edf3;border:1px solid #2a313a;border-radius:4px;'
+                'padding:3px 7px;font-size:12px;max-width:290px;">'
+                + "".join(scenario_opts_html)
+                + "</select></form>"
+            ) if scenario_items else ""
+
             system1_label = _detect_system1_label()
             scanned_branch = str(last_preview.get("candidate_branch") or "")
             scanned_at = str(last_preview.get("_ui_scanned_at") or "")
@@ -1472,6 +1531,7 @@ def create_web_server(
     <div class="topbar-left">
       <span class="app-title">{SVG_GATE}<span>GADAgent-Gate</span></span>
       <span class="kv-badge" title="{html.escape(str(active_repo))}">Repo: <b class="mono">{html.escape(active_repo.name)}</b></span>
+      {scenario_select_block}
       <form method="POST" action="/select_repo" style="display:inline;margin:0;">
         <button type="submit" id="btn-select-repo" class="jump-link" title="Windows dosya yöneticisinden başka bir klasör veya Git deposu seç">Klasör Seç</button>
       </form>
@@ -2258,7 +2318,16 @@ def create_web_server(
             raw = self.rfile.read(length).decode("utf-8")
             form = urllib.parse.parse_qs(raw)
 
-            if self.path == "/select_repo":
+            if self.path == "/select_scenario":
+                sc_id = form.get("scenario_id", [""])[0].strip()
+                for sc in _load_demo_scenarios():
+                    if sc.get("id") == sc_id:
+                        active_repo = Path(sc["path"]).resolve()
+                        last_preview.clear()
+                        last_form_state["task_summary"] = str(sc.get("task_summary") or _default_summary_for_repo(active_repo))
+                        _save_last_repo_config(active_repo)
+                        break
+            elif self.path == "/select_repo":
                 picked = _pick_folder_native(active_repo)
                 if picked is not None and picked.exists():
                     active_repo = picked

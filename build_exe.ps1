@@ -53,6 +53,11 @@ if (Test-Path $EvalReport) {
     $PyInstallerArgs += @("--add-data", "faz2\eval_faz2_report.json;.")
 }
 
+$ScenariosDir = Join-Path $ProjectRoot "senaryolar"
+if (Test-Path $ScenariosDir) {
+    $PyInstallerArgs += @("--add-data", "senaryolar;senaryolar")
+}
+
 $PyInstallerArgs += (Join-Path $ProjectRoot "desktop\launcher.py")
 
 & $VenvPython @PyInstallerArgs
