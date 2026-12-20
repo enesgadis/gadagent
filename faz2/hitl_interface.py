@@ -718,15 +718,20 @@ def _resolve_triz_cell_exact(
 
     seeds = build_patent_query_seeds(imp_id, wor_id, list(pids))
     pat_res = patent_scanner.scan(seeds)
+    raw_matches = pat_res.get("matches") or []
+    epo_m = [m for m in raw_matches if m.get("source") == "epo_ops_live_biblio"][:2]
+    dev_m = [m for m in raw_matches if m.get("source") in ("github_issues_live", "stackoverflow_live")][:2]
+    ordered_m = epo_m + dev_m if (epo_m or dev_m) else raw_matches[:4]
     patents = [
         {
             "patent_id": m["patent_id"],
             "title": m["title"],
             "url": m["url"],
+            "source": m.get("source", ""),
             "architectural_transfer": m.get("architectural_transfer", ""),
             "cpc_codes": m.get("cpc_codes", []),
         }
-        for m in (pat_res.get("matches") or [])[:3]
+        for m in ordered_m
     ]
 
     return 200, {
@@ -2254,9 +2259,12 @@ def create_web_server(
         }});
         out += '</ul>';
         if (d.patents && d.patents.length) {{
-          out += '<div class="sub-sec"><b>Patent Transferi</b><ul class="dense-list">';
+          out += '<div class="sub-sec"><b>Patent Transferi (Canlı EPO OPS + GitHub/SO)</b><ul class="dense-list">';
           d.patents.forEach(function(pt) {{
-            out += '<li><a href="' + escHtml(pt.url) + '" target="_blank" class="mono">' + escHtml(pt.patent_id) + '</a> — ' + escHtml(pt.title)
+            const bdg = pt.source === "epo_ops_live_biblio"
+              ? '<span class="status-badge ok" style="margin-right:6px;">EPO OPS Patent</span>'
+              : (pt.source === "github_issues_live" ? '<span class="status-badge warn" style="margin-right:6px;">Birincil · GitHub</span>' : '');
+            out += '<li>' + bdg + '<a href="' + escHtml(pt.url) + '" target="_blank" class="mono">' + escHtml(pt.patent_id) + '</a> — ' + escHtml(pt.title)
               + (pt.architectural_transfer ? (' <span class="muted">(' + escHtml(pt.architectural_transfer) + ')</span>') : '') + '</li>';
           }});
           out += '</ul></div>';
