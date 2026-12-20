@@ -574,7 +574,7 @@ def _detect_system1_label() -> str:
             model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
             return f"Gemini Generative ({model})"
         dmodel = os.environ.get("GEMINI_DECISION_MODEL", "gemini-decision-1").strip()
-        return f"Gemini Decisions ({dmodel}, out=0)"
+        return f"{dmodel} (out=0)"
     return "Yerel Mock Fallback"
 
 
@@ -1193,7 +1193,7 @@ def create_web_server(
                 '<select name="scenario_id" id="scenario-select" onchange="if(this.value)this.form.submit();" '
                 'title="Hazır final demo senaryoları arasında tek tıkla geçiş yap" '
                 'style="background:#1b2028;color:#e6edf3;border:1px solid #2a313a;border-radius:4px;'
-                'padding:3px 7px;font-size:12px;max-width:290px;">'
+                'padding:2px 6px;font-size:11.5px;max-width:190px;">'
                 + "".join(scenario_opts_html)
                 + "</select></form>"
             ) if scenario_items else ""
@@ -1468,14 +1468,14 @@ def create_web_server(
   code {{ font-family: Consolas, monospace; font-size: 11.5px; background: var(--bg); border: 1px solid var(--border); padding: 1px 4px; border-radius: 4px; }}
 
   /* Shell Layout */
-  .ide-shell {{ display: flex; flex-direction: column; height: 100vh; width: 100vw; }}
-  .topbar {{ height: 34px; background: var(--panel); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 12px; flex-shrink: 0; }}
-  .topbar-left, .topbar-right {{ display: flex; align-items: center; gap: 10px; }}
-  .app-title {{ display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text); }}
-  .kv-badge {{ display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; background: var(--panel2); border: 1px solid var(--border); border-radius: 4px; font-size: 11.5px; color: var(--muted); }}
+  .ide-shell {{ display: flex; flex-direction: column; height: 100vh; width: 100vw; max-width: 100vw; overflow: hidden; }}
+  .topbar {{ height: 36px; background: var(--panel); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 8px; flex-shrink: 0; overflow: hidden; white-space: nowrap; }}
+  .topbar-left, .topbar-right {{ display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }}
+  .app-title {{ display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--text); flex-shrink: 0; }}
+  .kv-badge {{ display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; background: var(--panel2); border: 1px solid var(--border); border-radius: 4px; font-size: 11px; color: var(--muted); white-space: nowrap; flex-shrink: 0; }}
   .kv-badge b {{ color: var(--text); font-weight: 600; }}
 
-  .workbench {{ flex: 1; display: grid; grid-template-columns: 40px 235px 1fr 340px; min-height: 0; }}
+  .workbench {{ flex: 1; display: grid; grid-template-columns: 40px 230px minmax(0, 1fr) 330px; min-height: 0; width: 100%; overflow: hidden; }}
 
   /* Activity Bar */
   .activity-bar {{ background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; padding-top: 6px; gap: 4px; }}
@@ -1510,8 +1510,8 @@ def create_web_server(
   .status-dot.bad {{ background: var(--bad); }}
 
   /* Center Column: Editor + Bottom Tabs */
-  .center-col {{ display: grid; grid-template-rows: 1fr 255px; min-width: 0; min-height: 0; background: var(--bg); }}
-  .center-col.bottom-expanded {{ grid-template-rows: 170px 1fr; }}
+  .center-col {{ display: grid; grid-template-rows: minmax(0, 1fr) 255px; min-width: 0; min-height: 0; overflow: hidden; background: var(--bg); }}
+  .center-col.bottom-expanded {{ grid-template-rows: 170px minmax(0, 1fr); }}
   .viz-toolbar {{ display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }}
   .viz-caption {{ font-size: 11.5px; color: var(--muted); }}
   .triz-controls {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }}
@@ -1643,8 +1643,8 @@ def create_web_server(
       <form method="POST" action="/select_repo" style="display:inline;margin:0;">
         <button type="submit" id="btn-select-repo" class="jump-link" title="Windows dosya yöneticisinden başka bir klasör veya Git deposu seç">Klasör Seç</button>
       </form>
-      <form method="POST" action="/clone_github_repo" style="display:inline-flex;align-items:center;gap:4px;margin:0;">
-        <input type="text" name="github_url" placeholder="owner/repo (GitHub PR çek)" title="Herhangi bir GitHub deposunu ve açık PR'larını çekip tara" style="width:165px;padding:2px 6px;font-size:11.5px;background:#1b2028;color:#e6edf3;border:1px solid #2a313a;border-radius:4px;"/>
+      <form method="POST" action="/clone_github_repo" style="display:inline-flex;align-items:center;gap:4px;margin:0;flex-shrink:0;">
+        <input type="text" name="github_url" placeholder="owner/repo" title="Herhangi bir GitHub deposunu ve açık PR'larını çekip tara" style="width:125px;padding:2px 6px;font-size:11px;background:#1b2028;color:#e6edf3;border:1px solid #2a313a;border-radius:4px;"/>
         <button type="submit" class="jump-link" title="GitHub deposunu ve açık PR dallarını indir">GitHub Çek</button>
       </form>
       <span class="kv-badge">{SVG_BRANCH}<span>Dal:</span> <b id="top-branch-label" class="mono">{html.escape(default_selected_branch)}</b></span>
