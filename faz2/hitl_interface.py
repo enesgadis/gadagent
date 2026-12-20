@@ -18,6 +18,7 @@ import argparse
 import html
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.parse
@@ -896,80 +897,89 @@ def _load_demo_scenarios() -> list[dict[str, str]]:
 
 def _clone_or_sync_github_repo(raw_url: str) -> Path | None:
     """Safely clone/fetch a GitHub repo + its open PR heads into %APPDATA%\\GADAgent\\github_repos."""
-    cleaned = raw_url.strip()
-    m = re.fullmatch(r"(?:https://github\.com/)?([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?", cleaned)
-    if not m:
-        return None
-    slug = m.group(1)
-    https_url = f"https://github.com/{slug}.git"
-    appdata = Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming"))
-    cache_root = appdata / "GADAgent" / "github_repos"
-    cache_root.mkdir(parents=True, exist_ok=True)
-    dest = (cache_root / slug.replace("/", "__")).resolve()
-    no_win = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-
-    if not (dest / ".git").exists():
-        res = subprocess.run(
-            ["git", "clone", "--no-single-branch", https_url, str(dest)],
-            capture_output=True,
-            text=True,
-            timeout=45,
-            shell=False,
-            stdin=subprocess.DEVNULL,
-            creationflags=no_win,
-        )
-        if res.returncode != 0:
+    try:
+        cleaned = raw_url.strip()
+        m = re.fullmatch(r"(?:https://github\.com/)?([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?", cleaned)
+        if not m:
             return None
-    else:
-        subprocess.run(
-            ["git", "-C", str(dest), "fetch", "--all", "--prune"],
-            capture_output=True,
-            text=True,
-            timeout=30,
-            shell=False,
-            stdin=subprocess.DEVNULL,
-            creationflags=no_win,
-        )
+        slug = m.group(1)
+        https_url = f"https://github.com/{slug}.git"
+        appdata = Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming"))
+        cache_root = appdata / "GADAgent" / "github_repos"
+        cache_root.mkdir(parents=True, exist_ok=True)
+        dest = (cache_root / slug.replace("/", "__")).resolve()
+        no_win = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        git_env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
 
-    # Fetch open GitHub Pull Requests as local pr-<number> branches!
-    subprocess.run(
-        ["git", "-C", str(dest), "fetch", "origin", "+refs/pull/*/head:refs/heads/pr-*"],
-        capture_output=True,
-        text=True,
-        timeout=30,
-        shell=False,
-        stdin=subprocess.DEVNULL,
-        creationflags=no_win,
-    )
-
-    # Materialize remote branches locally (up to 15) so IDE branch selector lists them
-    rb = subprocess.run(
-        ["git", "-C", str(dest), "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/"],
-        capture_output=True,
-        text=True,
-        timeout=10,
-        shell=False,
-        stdin=subprocess.DEVNULL,
-        creationflags=no_win,
-    )
-    if rb.returncode == 0:
-        for line in rb.stdout.splitlines()[:15]:
-            short = line.strip()
-            if not short.startswith("origin/"):
-                continue
-            bname = short[len("origin/"):]
-            if bname in ("HEAD", "main", "master"):
-                continue
-            subprocess.run(
-                ["git", "-C", str(dest), "branch", "-f", bname, short],
+        if not (dest / ".git").exists():
+            res = subprocess.run(
+                ["git", "clone", "--no-single-branch", "--depth", "20", https_url, str(dest)],
                 capture_output=True,
                 text=True,
-                timeout=8,
+                timeout=45,
                 shell=False,
+                env=git_env,
                 stdin=subprocess.DEVNULL,
                 creationflags=no_win,
             )
-    return dest
+            if res.returncode != 0:
+                return None
+        else:
+            subprocess.run(
+                ["git", "-C", str(dest), "fetch", "--all", "--prune"],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                shell=False,
+                env=git_env,
+                stdin=subprocess.DEVNULL,
+                creationflags=no_win,
+            )
+
+        # Fetch open GitHub Pull Requests as local pr-<number> branches!
+        subprocess.run(
+            ["git", "-C", str(dest), "fetch", "origin", "+refs/pull/*/head:refs/heads/pr-*"],
+            capture_output=True,
+            text=True,
+            timeout=25,
+            shell=False,
+            env=git_env,
+            stdin=subprocess.DEVNULL,
+            creationflags=no_win,
+        )
+
+        # Materialize remote branches locally (up to 15) so IDE branch selector lists them
+        rb = subprocess.run(
+            ["git", "-C", str(dest), "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            shell=False,
+            env=git_env,
+            stdin=subprocess.DEVNULL,
+            creationflags=no_win,
+        )
+        if rb.returncode == 0:
+            for line in rb.stdout.splitlines()[:15]:
+                short = line.strip()
+                if not short.startswith("origin/"):
+                    continue
+                bname = short[len("origin/"):]
+                if bname in ("HEAD", "main", "master"):
+                    continue
+                subprocess.run(
+                    ["git", "-C", str(dest), "branch", "-f", bname, short],
+                    capture_output=True,
+                    text=True,
+                    timeout=8,
+                    shell=False,
+                    env=git_env,
+                    stdin=subprocess.DEVNULL,
+                    creationflags=no_win,
+                )
+        return dest
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def create_web_server(
