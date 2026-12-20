@@ -338,6 +338,36 @@ class LivePatentScanner:
         if not self.allow_live_network:
             status = "LIVE_NETWORK_DISABLED"
         else:
+            # 1) PRIMARY EVIDENCE for software engineering: GitHub Issues & Stack Overflow
+            if self.include_dev_sources:
+                try:
+                    gh_hits = search_github_issues_live("authorization bypass merge PR", max_results=2, timeout=8.0)
+                    if gh_hits:
+                        providers_used.add("github_issues_live")
+                        live_executed = True
+                        for m in gh_hits:
+                            m["evidence_tier"] = "primary"
+                            if m["patent_id"] not in seen_ids:
+                                seen_ids.add(m["patent_id"])
+                                all_matches.append(m)
+                except Exception as exc:
+                    errors.append(f"GITHUB_ISSUES_ERROR:{exc}")
+
+                dev_query = "authorization bypass return boolean instead of exception python"
+                try:
+                    so_hits = search_stackoverflow_live(dev_query, max_results=2, timeout=8.0)
+                    if so_hits:
+                        providers_used.add("stackoverflow_live")
+                        live_executed = True
+                        for m in so_hits:
+                            m["evidence_tier"] = "primary"
+                            if m["patent_id"] not in seen_ids:
+                                seen_ids.add(m["patent_id"])
+                                all_matches.append(m)
+                except Exception as exc:
+                    errors.append(f"STACKOVERFLOW_ERROR:{exc}")
+
+            # 2) SECONDARY EVIDENCE: Official EPO OPS 3.2 Bibliographic Patents
             if epo_key and epo_secret:
                 for seed in seeds[:2]:  # Keep live EPO calls fast & within free-tier rate limits
                     try:
@@ -352,6 +382,7 @@ class LivePatentScanner:
                             providers_used.add("epo_ops_live_biblio")
                             live_executed = True
                             for m in epo_hits:
+                                m["evidence_tier"] = "secondary"
                                 if m["patent_id"] not in seen_ids:
                                     seen_ids.add(m["patent_id"])
                                     all_matches.append(m)
@@ -363,32 +394,6 @@ class LivePatentScanner:
                         KeyError,
                     ) as exc:
                         errors.append(f"EPO_OPS_ERROR:{exc}")
-
-            if self.include_dev_sources:
-                dev_query = "authorization bypass return boolean instead of exception python"
-                try:
-                    so_hits = search_stackoverflow_live(dev_query, max_results=2, timeout=8.0)
-                    if so_hits:
-                        providers_used.add("stackoverflow_live")
-                        live_executed = True
-                        for m in so_hits:
-                            if m["patent_id"] not in seen_ids:
-                                seen_ids.add(m["patent_id"])
-                                all_matches.append(m)
-                except Exception as exc:
-                    errors.append(f"STACKOVERFLOW_ERROR:{exc}")
-
-                try:
-                    gh_hits = search_github_issues_live("authorization bypass merge PR", max_results=2, timeout=8.0)
-                    if gh_hits:
-                        providers_used.add("github_issues_live")
-                        live_executed = True
-                        for m in gh_hits:
-                            if m["patent_id"] not in seen_ids:
-                                seen_ids.add(m["patent_id"])
-                                all_matches.append(m)
-                except Exception as exc:
-                    errors.append(f"GITHUB_ISSUES_ERROR:{exc}")
 
             if live_executed:
                 status = "LIVE_PRIOR_ART_OK"

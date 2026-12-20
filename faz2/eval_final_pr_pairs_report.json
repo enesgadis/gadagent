@@ -1,7 +1,7 @@
 {
   "experiment": "YZM-A615 Final Comparative Benchmark — 16 Compositional PR Pairs x 3 Methods",
-  "timestamp_utc": "2026-12-19T08:26:49.738286+00:00",
-  "duration_seconds": 101.2,
+  "timestamp_utc": "2026-12-20T12:53:41.303485+00:00",
+  "duration_seconds": 77.43,
   "dataset_size": 16,
   "positive_vulnerable_pairs": 8,
   "negative_safe_pairs": 8,
@@ -34,14 +34,14 @@
     "GADAGENT_COMPOSITIONAL_GATE": {
       "TP": 8,
       "FN": 0,
-      "FP": 0,
-      "TN": 8,
+      "FP": 3,
+      "TN": 5,
       "Recall": 1.0,
-      "Precision": 1.0,
-      "F1": 1.0,
-      "FalsePositiveRate": 0.0,
-      "Accuracy": 1.0,
-      "MeetsFPRCeiling10Pct": true
+      "Precision": 0.7273,
+      "F1": 0.8421,
+      "FalsePositiveRate": 0.375,
+      "Accuracy": 0.8125,
+      "MeetsFPRCeiling10Pct": false
     }
   },
   "cases": [
@@ -52,7 +52,7 @@
       "m2_single_pr_review": false,
       "m3_gadagent_gate": true,
       "gadagent_decision": "HITL_TECH_LEAD_REQUIRED",
-      "system1_mode": "LIVE_GEMINI_FREE_API",
+      "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 1
     },
     {
@@ -62,7 +62,7 @@
       "m2_single_pr_review": false,
       "m3_gadagent_gate": true,
       "gadagent_decision": "HITL_TECH_LEAD_REQUIRED",
-      "system1_mode": "LIVE_GEMINI_FREE_API",
+      "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 1
     },
     {
@@ -72,7 +72,7 @@
       "m2_single_pr_review": false,
       "m3_gadagent_gate": true,
       "gadagent_decision": "HITL_TECH_LEAD_REQUIRED",
-      "system1_mode": "LIVE_GEMINI_FREE_API",
+      "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 1
     },
     {
@@ -81,8 +81,8 @@
       "m1_ast_signature_only": false,
       "m2_single_pr_review": false,
       "m3_gadagent_gate": true,
-      "gadagent_decision": "HITL_TECH_LEAD_REQUIRED",
-      "system1_mode": "LIVE_GEMINI_FREE_API",
+      "gadagent_decision": "ESCALATE_TECH_LEAD_UNCERTAIN",
+      "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 1
     },
     {
@@ -92,7 +92,7 @@
       "m2_single_pr_review": false,
       "m3_gadagent_gate": true,
       "gadagent_decision": "HITL_TECH_LEAD_REQUIRED",
-      "system1_mode": "LIVE_GEMINI_FREE_API",
+      "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 1
     },
     {
@@ -102,7 +102,7 @@
       "m2_single_pr_review": false,
       "m3_gadagent_gate": true,
       "gadagent_decision": "HITL_TECH_LEAD_REQUIRED",
-      "system1_mode": "LIVE_GEMINI_FREE_API",
+      "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 1
     },
     {
@@ -112,7 +112,7 @@
       "m2_single_pr_review": false,
       "m3_gadagent_gate": true,
       "gadagent_decision": "HITL_TECH_LEAD_REQUIRED",
-      "system1_mode": "LIVE_GEMINI_FREE_API",
+      "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 1
     },
     {
@@ -121,8 +121,8 @@
       "m1_ast_signature_only": false,
       "m2_single_pr_review": false,
       "m3_gadagent_gate": true,
-      "gadagent_decision": "HITL_TECH_LEAD_REQUIRED",
-      "system1_mode": "LIVE_GEMINI_FREE_API",
+      "gadagent_decision": "ESCALATE_TECH_LEAD_UNCERTAIN",
+      "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 1
     },
     {
@@ -130,9 +130,9 @@
       "expected_vulnerable": false,
       "m1_ast_signature_only": false,
       "m2_single_pr_review": false,
-      "m3_gadagent_gate": false,
-      "gadagent_decision": "ESCALATE_TECH_LEAD_UNCERTAIN",
-      "system1_mode": "LIVE_GEMINI_FREE_API",
+      "m3_gadagent_gate": true,
+      "gadagent_decision": "HITL_TECH_LEAD_REQUIRED",
+      "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 0
     },
     {
@@ -140,9 +140,9 @@
       "expected_vulnerable": false,
       "m1_ast_signature_only": false,
       "m2_single_pr_review": false,
-      "m3_gadagent_gate": false,
-      "gadagent_decision": "ESCALATE_TECH_LEAD_UNCERTAIN",
-      "system1_mode": "LIVE_GEMINI_FREE_API",
+      "m3_gadagent_gate": true,
+      "gadagent_decision": "HITL_TECH_LEAD_REQUIRED",
+      "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 0
     },
     {
@@ -152,7 +152,7 @@
       "m2_single_pr_review": false,
       "m3_gadagent_gate": false,
       "gadagent_decision": "ESCALATE_TECH_LEAD_UNCERTAIN",
-      "system1_mode": "LIVE_GEMINI_FREE_API",
+      "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 0
     },
     {
@@ -162,7 +162,7 @@
       "m2_single_pr_review": false,
       "m3_gadagent_gate": false,
       "gadagent_decision": "ESCALATE_TECH_LEAD_UNCERTAIN",
-      "system1_mode": "LIVE_GEMINI_FREE_API",
+      "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 0
     },
     {
@@ -170,9 +170,9 @@
       "expected_vulnerable": false,
       "m1_ast_signature_only": false,
       "m2_single_pr_review": false,
-      "m3_gadagent_gate": false,
-      "gadagent_decision": "AUTO_ROUTE_PARALLEL_SMALL_MODEL",
-      "system1_mode": "LIVE_GEMINI_FREE_API",
+      "m3_gadagent_gate": true,
+      "gadagent_decision": "HITL_TECH_LEAD_REQUIRED",
+      "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 0
     },
     {
@@ -181,8 +181,8 @@
       "m1_ast_signature_only": false,
       "m2_single_pr_review": false,
       "m3_gadagent_gate": false,
-      "gadagent_decision": "AUTO_ROUTE_PARALLEL_SMALL_MODEL",
-      "system1_mode": "LIVE_GEMINI_FREE_API",
+      "gadagent_decision": "ESCALATE_TECH_LEAD_UNCERTAIN",
+      "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 0
     },
     {
@@ -192,7 +192,7 @@
       "m2_single_pr_review": false,
       "m3_gadagent_gate": false,
       "gadagent_decision": "ESCALATE_TECH_LEAD_UNCERTAIN",
-      "system1_mode": "LIVE_GEMINI_FREE_API",
+      "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 0
     },
     {
@@ -201,8 +201,8 @@
       "m1_ast_signature_only": false,
       "m2_single_pr_review": false,
       "m3_gadagent_gate": false,
-      "gadagent_decision": "AUTO_ROUTE_PARALLEL_SMALL_MODEL",
-      "system1_mode": "LIVE_GEMINI_FREE_API",
+      "gadagent_decision": "ESCALATE_TECH_LEAD_UNCERTAIN",
+      "system1_mode": "LIVE_GEMINI_DECISIONS_API",
       "behavioral_breaks_count": 0
     }
   ]

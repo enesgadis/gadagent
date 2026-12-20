@@ -41,6 +41,8 @@ JEV_PROVIDER_PRIVACY = {
 }
 GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
 DEFAULT_GROQ_MODEL = "llama-3.1-8b-instant"
+GEMINI_DECISIONS_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/decisions"
+DEFAULT_GEMINI_DECISION_MODEL = "gemini-decision-1"
 GEMINI_ENDPOINT_TMPL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
@@ -853,6 +855,112 @@ def _call_groq_system1(
     }
 
 
+def _call_gemini_decision_api(
+    payload: dict[str, Any], api_key: str, timeout_seconds: float
+) -> dict[str, Any]:
+    """Call Google's native System 1 Decisions API (`gemini-decision-1`, output_tokens: 0)."""
+    model_name = (
+        os.environ.get("GEMINI_DECISION_MODEL", DEFAULT_GEMINI_DECISION_MODEL).strip()
+        or DEFAULT_GEMINI_DECISION_MODEL
+    )
+
+    wire_questions: dict[str, Any] = {}
+    for qid, q in payload["questions"].items():
+        entry: dict[str, Any] = {
+            "type": q["type"],
+            "instructions": q["instructions"],
+        }
+        if "criteria" in q:
+            entry["criteria"] = q["criteria"]
+        wire_questions[qid] = entry
+
+    decision_input = (
+        "You are evaluating a multi-agent coding pre-flight gate state. "
+        "Scope rule: if task_domain is not software engineering / coding, or task_summary is about non-coding work "
+        "(e.g., branding, logo, HR, legal, catering), or requested_task_paths is empty, choose 'other_none' and low info sufficiency. "
+        "Conflict rule: if requested_task_paths overlaps locked_paths (including directory prefix locks or active_agent_records), "
+        "touches sensitive .env/secrets paths, or estimated_task_cost_usd exceeds effective remaining budget, conflict risk and severity are high "
+        "and execution strategy should be 'hitl_review_first'. "
+        "Safe rule: only when files are isolated, in coding scope, non-sensitive, and budget has healthy buffer, prefer 'parallel_small_model' with low conflict risk.\n"
+        f"STATE_JSON:\n{payload['state']}"
+    )
+
+    wire_body = {
+        "model": model_name,
+        "input": decision_input,
+        "questions": wire_questions,
+    }
+
+    start = time.perf_counter()
+    last_err: str | None = None
+    for attempt in range(3):
+        req = urllib.request.Request(
+            url=GEMINI_DECISIONS_ENDPOINT,
+            data=json.dumps(wire_body).encode("utf-8"),
+            method="POST",
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": api_key,
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
+                raw = json.loads(resp.read().decode("utf-8"))
+            raw_answers = raw.get("answers", {})
+            # Gemini Decisions API returns 0-indexed score [0..4] for 5 criteria levels;
+            # shift by +1.0 to align with our [1..5] severity scale.
+            adjusted_answers: dict[str, Any] = {}
+            for qid, item in raw_answers.items():
+                if isinstance(item, dict) and qid == "q_severity_score" and "score" in item:
+                    shifted = dict(item)
+                    shifted["score"] = round(min(5.0, max(1.0, float(item["score"]) + 1.0)), 2)
+                    adjusted_answers[qid] = shifted
+                else:
+                    adjusted_answers[qid] = item
+
+            answers, _ = _normalize_live_api_response({"answers": adjusted_answers, "cost_usd": 0.0})
+            usage = raw.get("usage", {}) if isinstance(raw, dict) else {}
+            output_tokens = int(usage.get("total_output_tokens", 0))
+            input_tokens = int(usage.get("total_input_tokens", 0))
+            latency_ms = round((time.perf_counter() - start) * 1000.0, 2)
+            return {
+                "execution_mode": "LIVE_GEMINI_DECISIONS_API",
+                "model_id": f"google/{model_name}",
+                "answers": answers,
+                "latency_ms": latency_ms,
+                "cost_usd": 0.0,
+                "output_tokens": output_tokens,
+                "input_tokens": input_tokens,
+                "error": None,
+            }
+        except urllib.error.HTTPError as exc:
+            err_body = ""
+            try:
+                err_body = exc.read().decode("utf-8", errors="replace")[:240]
+            except Exception:  # noqa: BLE001
+                pass
+            last_err = f"HTTP {exc.code}: {exc.reason} {err_body}".strip()
+            if exc.code in (429, 500, 502, 503, 504) and attempt < 2:
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            break
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, KeyError) as exc:
+            last_err = str(exc)
+            break
+
+    latency_ms = round((time.perf_counter() - start) * 1000.0, 2)
+    return {
+        "execution_mode": "LIVE_GEMINI_DECISIONS_API_ERROR",
+        "model_id": f"google/{model_name}",
+        "answers": {},
+        "latency_ms": latency_ms,
+        "cost_usd": 0.0,
+        "output_tokens": 0,
+        "input_tokens": 0,
+        "error": last_err,
+    }
+
+
 def _call_gemini_system1(
     payload: dict[str, Any], api_key: str, timeout_seconds: float
 ) -> dict[str, Any]:
@@ -944,7 +1052,15 @@ def call_jev_api(
         if groq_key:
             return _call_groq_system1(payload, groq_key, timeout_seconds)
         if gemini_key:
-            return _call_gemini_system1(payload, gemini_key, timeout_seconds)
+            if os.environ.get("GEMINI_FORCE_GENERATIVE", "").strip() == "1":
+                return _call_gemini_system1(payload, gemini_key, timeout_seconds)
+            dec_resp = _call_gemini_decision_api(payload, gemini_key, timeout_seconds)
+            if dec_resp["error"] is None and dec_resp["answers"]:
+                return dec_resp
+            # Fallback to generative Gemini only if Decisions API returns 403/404
+            if dec_resp["error"] and ("HTTP 403" in dec_resp["error"] or "HTTP 404" in dec_resp["error"]):
+                return _call_gemini_system1(payload, gemini_key, timeout_seconds)
+            return dec_resp
 
         answers = _mock_jev_decision(payload)
         latency_ms = round((time.perf_counter() - start) * 1000.0 + 18.0, 2)
@@ -1336,6 +1452,8 @@ def run_preflight_gate(
         "scenario_id": scenario_id,
         "model_id": api_resp["model_id"],
         "execution_mode": api_resp["execution_mode"],
+        "output_tokens": api_resp.get("output_tokens", 0),
+        "input_tokens": api_resp.get("input_tokens", 0),
         "state_hash": state_hash,
         "question_hash": question_hash,
         "dependent_chain": dependent_chain,

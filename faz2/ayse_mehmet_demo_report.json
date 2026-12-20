@@ -6,7 +6,7 @@
     "repo_id": "ayse_mehmet_repo",
     "base_branch": "main",
     "current_branch": "main",
-    "latest_commit_timestamp": "2026-12-19T08:23:26+00:00",
+    "latest_commit_timestamp": "2026-12-20T12:52:01+00:00",
     "worktrees": [
       {
         "path": "C:/gadagent/faz2/ayse_mehmet_repo",
@@ -16,7 +16,7 @@
     "active_agent_branches": [
       {
         "branch": "agent-ayse/require-admin-bool",
-        "last_commit": "2026-12-19 11:23:26 +0300",
+        "last_commit": "2026-12-20 15:52:01 +0300",
         "touched_files": [
           "app/admin_panel.py",
           "app/auth.py"
@@ -24,7 +24,7 @@
       },
       {
         "branch": "cand-mehmet/delete-customer",
-        "last_commit": "2026-12-19 11:23:26 +0300",
+        "last_commit": "2026-12-20 15:52:01 +0300",
         "touched_files": [
           "app/customers.py",
           "tests/test_delete_customer.py"
@@ -125,7 +125,7 @@
   "gate_result": {
     "decision": "HITL_TECH_LEAD_REQUIRED",
     "api_called": true,
-    "execution_mode": "LIVE_GEMINI_FREE_API",
+    "execution_mode": "LIVE_GEMINI_DECISIONS_API",
     "state_age_seconds": 0.0,
     "deterministic_checks": {
       "stale_state_blocked": false,
@@ -145,60 +145,60 @@
     },
     "system1_summary": {
       "improving": {
-        "option": "param_38_agent_autonomy",
-        "prob": 0.6,
-        "gap": 0.45
+        "option": "param_9_parallel_speed",
+        "prob": 0.2481920294065497,
+        "gap": 0.0133
       },
       "worsening": {
         "option": "param_27_merge_reliability",
-        "prob": 0.55,
-        "gap": 0.3
+        "prob": 0.6348242517456189,
+        "gap": 0.3888
       },
       "strategy": {
         "option": "hitl_review_first",
-        "prob": 0.65,
-        "gap": 0.45
+        "prob": 0.9110090173761788,
+        "gap": 0.8395
       },
-      "info_sufficiency": 0.88,
-      "conflict_risk": 0.85,
-      "severity_score": 4.2
+      "info_sufficiency": 0.9285451601263046,
+      "conflict_risk": 0.9612196365027054,
+      "severity_score": 5.0
     },
     "dependent_chain_a_to_b": {
       "stage_A_diagnosis": {
-        "status": "CONTRADICTION_DETECTED:param_38_agent_autonomy_vs_param_27_merge_reliability",
-        "info_sufficiency": 0.88,
-        "conflict_risk": 0.85,
-        "improving_param": "param_38_agent_autonomy",
+        "status": "CONTRADICTION_DETECTED:param_9_parallel_speed_vs_param_27_merge_reliability",
+        "info_sufficiency": 0.9285451601263046,
+        "conflict_risk": 0.9612196365027054,
+        "improving_param": "param_9_parallel_speed",
         "worsening_param": "param_27_merge_reliability"
       },
       "stage_B_routing": {
         "conditioned_on": "stage_A_diagnosis",
         "selected_strategy": "hitl_review_first",
-        "severity_score": 4.2,
+        "severity_score": 5.0,
         "final_gate_decision": "HITL_TECH_LEAD_REQUIRED"
       }
     },
     "clarifying_questions": [],
     "failure_flags": [
-      "LOW_CONFIDENCE:q_improving_param:0.60",
-      "LOW_CONFIDENCE:q_worsening_param:0.55",
-      "LOW_CONFIDENCE:q_execution_strategy:0.65",
+      "LOW_CONFIDENCE:q_improving_param:0.25",
+      "AMBIGUITY_GAP_BELOW_MIN:q_improving_param:0.01",
+      "LOW_CONFIDENCE:q_worsening_param:0.63",
       "FILE_LOCK_CONFLICT:__behavioral_auth_contract__/app/auth.py::require_admin",
-      "CONFLICT_RISK_HIGH:0.85>=0.30",
-      "SEVERITY_HIGH:4.20>=3.50"
+      "CONFLICT_RISK_HIGH:0.96>=0.30",
+      "SEVERITY_HIGH:5.00>=3.50"
     ],
     "triz_resolution": {
       "lookup_mode": "EXACT_ALTSHULLER_39X39",
       "matrix_cell": [
-        38,
+        9,
         27
       ],
       "improving": {
-        "id": 38,
-        "en": "Autonomous Execution Level",
-        "tr": "Otonom Ajan Yürütme Düzeyi",
-        "iso": "Functional Suitability",
-        "domain": "İnsan müdahalesi olmadan güvenli paralel yürütme oranı"
+        "id": 9,
+        "en": "Execution Throughput",
+        "tr": "Paralel Yürütme Hızı (Throughput)",
+        "iso": "Performance Efficiency",
+        "domain": "Eşzamanlı ajan teslim hızı ve yanıt süresi"
       },
       "worsening": {
         "id": 27,
@@ -220,6 +220,17 @@
           ]
         },
         {
+          "id": 35,
+          "name_en": "Parameter changes",
+          "name_tr": "Parametre değişimi",
+          "architectural_action": "Risk/bütçe durumuna göre model boyutu, paralellik seviyesi ve onay eşiği (HITL) parametrelerini dinamik değiştir.",
+          "patent_keywords": [
+            "adaptive model selection",
+            "dynamic concurrency limit",
+            "cost-tier switching"
+          ]
+        },
+        {
           "id": 27,
           "name_en": "Cheap short-living objects",
           "name_tr": "Ucuz kısa ömürlü nesneler",
@@ -231,13 +242,13 @@
           ]
         },
         {
-          "id": 32,
-          "name_en": "Color changes",
-          "name_tr": "Renk değişimi / İşaretleme",
-          "architectural_action": "Karar durumlarını açık bayraklarla (AUTO_ROUTE, HITL_REQUIRED, BLOCKED_STALE, ESCALATE) ve failure_flags ile etiketle.",
+          "id": 28,
+          "name_en": "Mechanics substitution",
+          "name_tr": "Mekanik sistemin yerine koyma",
+          "architectural_action": "Hantal metin tabanlı LLM değerlendirmesi yerine 0-çıktı-token'lı olasılıksal System 1 (Jev) + deterministik set kesişimi kullan.",
           "patent_keywords": [
-            "telemetry tagging",
-            "structured decision audit log"
+            "deterministic policy engine",
+            "zero-generation probability classification"
           ]
         }
       ],
@@ -245,46 +256,11 @@
         "status": "LIVE_PRIOR_ART_OK",
         "live_scan_executed": true,
         "providers_used": [
-          "epo_ops_live_biblio",
           "github_issues_live"
         ],
-        "latency_ms": 3499.25,
-        "match_count": 4,
+        "latency_ms": 1665.65,
+        "match_count": 2,
         "matches": [
-          {
-            "patent_id": "US12831543B1",
-            "title": "Systems and methods for large language model integration across heterogeneous computing architectures",
-            "assignee": "QPIAI INDIA PRIVATE LTD [IN]",
-            "publication_date": "20261215",
-            "snippet": "[0000]    Systems and methods for configuring and deploying quantized language models based on hardware specifications are disclosed. A system can include one or more processors coupled to non-transitory memory. The processors can receive a hardware specificat...",
-            "source": "epo_ops_live_biblio",
-            "url": "https://worldwide.espacenet.com/patent/search?q=pn%3DUS12831543B1",
-            "google_patents_url": "https://patents.google.com/patent/US12831543B1/en",
-            "principle_id": 27,
-            "principle_name": "#27 Cheap short-living objects (Ucuz kısa ömürlü nesneler)",
-            "cpc_codes": [
-              "G06F8/71"
-            ],
-            "architectural_transfer": "GADAgent-Gate Transferi (#27 Cheap short-living objects (Ucuz kısa ömürlü nesneler)): Deterministik Git merge-tree + Python AST sözleşme kontrolü ile TRIZ #27 ilkesini birleştirerek çoklu-ajan çakışma ve güvenlik riskini birleştirme öncesinde kes.",
-            "query_used": "cpc=\"G06F8/71\" AND (txt=\"merge\" OR txt=\"concurrency\" OR txt=\"version control\" OR txt=\"security\" OR txt=\"routing\")"
-          },
-          {
-            "patent_id": "US20260397608A1",
-            "title": "AI-BASED DETECTION AND MITIGATION OF BUILD REQUIREMENT VULNERABILITIES DURING A SOFTWARE BUILD PROCESS",
-            "assignee": "MICROSOFT TECHNOLOGY LICENSING LLC [US]",
-            "publication_date": "20261210",
-            "snippet": "[0000]    Technology is described that uses one or more artificial intelligence agents to automatically detect and resolve conflicts between software code and build requirements during a build process. The system evaluates code changes and monitors new or upda...",
-            "source": "epo_ops_live_biblio",
-            "url": "https://worldwide.espacenet.com/patent/search?q=pn%3DUS20260397608A1",
-            "google_patents_url": "https://patents.google.com/patent/US20260397608A1/en",
-            "principle_id": 27,
-            "principle_name": "#27 Cheap short-living objects (Ucuz kısa ömürlü nesneler)",
-            "cpc_codes": [
-              "G06F8/71"
-            ],
-            "architectural_transfer": "GADAgent-Gate Transferi (#27 Cheap short-living objects (Ucuz kısa ömürlü nesneler)): Deterministik Git merge-tree + Python AST sözleşme kontrolü ile TRIZ #27 ilkesini birleştirerek çoklu-ajan çakışma ve güvenlik riskini birleştirme öncesinde kes.",
-            "query_used": "cpc=\"G06F8/71\" AND (txt=\"merge\" OR txt=\"concurrency\" OR txt=\"version control\" OR txt=\"security\" OR txt=\"routing\")"
-          },
           {
             "patent_id": "GH:anthropics/claude-code#42796",
             "title": "[MODEL] Claude Code is unusable for complex engineering tasks with the Feb updates",
@@ -299,7 +275,8 @@
               "github-issue"
             ],
             "architectural_transfer": "Yazılım mühendisliği saha vakası (GitHub Issue): Birleşik PR/yetki davranışı inceleme referansı.",
-            "query_used": "authorization bypass merge PR is:issue"
+            "query_used": "authorization bypass merge PR is:issue",
+            "evidence_tier": "primary"
           },
           {
             "patent_id": "GH:microsoft/TypeScript#13219",
@@ -315,7 +292,8 @@
               "github-issue"
             ],
             "architectural_transfer": "Yazılım mühendisliği saha vakası (GitHub Issue): Birleşik PR/yetki davranışı inceleme referansı.",
-            "query_used": "authorization bypass merge PR is:issue"
+            "query_used": "authorization bypass merge PR is:issue",
+            "evidence_tier": "primary"
           }
         ],
         "query_seeds": [
@@ -323,6 +301,22 @@
             "principle_id": 11,
             "principle_name": "#11 Beforehand cushioning (Önceden yastıklama)",
             "boolean_query": "(\"multi-agent\" OR \"concurrent software\" OR \"distributed version control\") AND (\"speculative execution rollback\" OR \"checkpoint recovery\" OR \"fail-closed guardrail\") AND (\"merge conflict prevention\")",
+            "cpc_hints": [
+              "G06F8/71",
+              "G06F9/52",
+              "G06F9/50",
+              "H04L67/10"
+            ],
+            "target_sources": [
+              "lens.org",
+              "epo_ops",
+              "google_patents"
+            ]
+          },
+          {
+            "principle_id": 35,
+            "principle_name": "#35 Parameter changes (Parametre değişimi)",
+            "boolean_query": "(\"multi-agent\" OR \"concurrent software\" OR \"distributed version control\") AND (\"adaptive model selection\" OR \"dynamic concurrency limit\" OR \"cost-tier switching\") AND (\"merge conflict prevention\")",
             "cpc_hints": [
               "G06F8/71",
               "G06F9/52",
@@ -352,9 +346,9 @@
             ]
           },
           {
-            "principle_id": 32,
-            "principle_name": "#32 Color changes (Renk değişimi / İşaretleme)",
-            "boolean_query": "(\"multi-agent\" OR \"concurrent software\" OR \"distributed version control\") AND (\"telemetry tagging\" OR \"structured decision audit log\") AND (\"merge conflict prevention\")",
+            "principle_id": 28,
+            "principle_name": "#28 Mechanics substitution (Mekanik sistemin yerine koyma)",
+            "boolean_query": "(\"multi-agent\" OR \"concurrent software\" OR \"distributed version control\") AND (\"deterministic policy engine\" OR \"zero-generation probability classification\") AND (\"merge conflict prevention\")",
             "cpc_hints": [
               "G06F8/71",
               "G06F9/52",
@@ -369,94 +363,100 @@
           }
         ],
         "errors": [
+          "EPO_OPS_ERROR:HTTP Error 403: Forbidden",
           "EPO_OPS_ERROR:HTTP Error 403: Forbidden"
         ]
       }
     },
     "eval_record": {
-      "timestamp_utc": "2026-12-19T08:23:35.657378+00:00",
+      "timestamp_utc": "2026-12-20T12:52:08.148553+00:00",
       "scenario_id": "REAL_GIT::cand-mehmet/delete-customer",
-      "model_id": "google/gemini-3.5-flash-lite",
-      "execution_mode": "LIVE_GEMINI_FREE_API",
-      "state_hash": "96280b58c3c070c2737af7642b163776107a79a4aa3f8103797a64c0c6efdea0",
+      "model_id": "google/gemini-decision-1",
+      "execution_mode": "LIVE_GEMINI_DECISIONS_API",
+      "output_tokens": 0,
+      "input_tokens": 1288,
+      "state_hash": "d0877f64a007df4167f3fa07c37bb411ba6f9b2977bcd3bb602fc83d8f0ce2ca",
       "question_hash": "ead072b9ee594ddad90ac79b8e0206673e56ab9f03322861bf0114d92c5b8a0a",
       "dependent_chain": {
         "stage_A_diagnosis": {
-          "status": "CONTRADICTION_DETECTED:param_38_agent_autonomy_vs_param_27_merge_reliability",
-          "info_sufficiency": 0.88,
-          "conflict_risk": 0.85,
-          "improving_param": "param_38_agent_autonomy",
+          "status": "CONTRADICTION_DETECTED:param_9_parallel_speed_vs_param_27_merge_reliability",
+          "info_sufficiency": 0.9285451601263046,
+          "conflict_risk": 0.9612196365027054,
+          "improving_param": "param_9_parallel_speed",
           "worsening_param": "param_27_merge_reliability"
         },
         "stage_B_routing": {
           "conditioned_on": "stage_A_diagnosis",
           "selected_strategy": "hitl_review_first",
-          "severity_score": 4.2,
+          "severity_score": 5.0,
           "final_gate_decision": "HITL_TECH_LEAD_REQUIRED"
         }
       },
       "answers": {
-        "q_info_sufficiency": {
-          "type": "noul",
-          "noul": 0.88,
-          "probability_yes": 0.88
-        },
         "q_conflict_risk": {
           "type": "noul",
-          "noul": 0.85,
-          "probability_yes": 0.85
-        },
-        "q_improving_param": {
-          "type": "choice",
-          "choice": "param_38_agent_autonomy",
-          "probabilities": {
-            "param_9_parallel_speed": 0.1,
-            "param_39_task_productivity": 0.15,
-            "param_38_agent_autonomy": 0.6,
-            "param_35_routing_adaptability": 0.1,
-            "other_none": 0.05
-          }
+          "noul": 0.9612196365027054,
+          "probability_yes": 0.9612196365027054
         },
         "q_worsening_param": {
           "type": "choice",
           "choice": "param_27_merge_reliability",
           "probabilities": {
-            "param_27_merge_reliability": 0.55,
-            "param_22_token_budget_loss": 0.05,
-            "param_36_orchestration_complexity": 0.25,
-            "param_31_regression_harm": 0.1,
-            "other_none": 0.05
+            "param_22_token_budget_loss": 0.008812038195248733,
+            "param_36_orchestration_complexity": 0.10148191334425181,
+            "param_27_merge_reliability": 0.6348242517456189,
+            "param_31_regression_harm": 0.246055258426645,
+            "other_none": 0.008826538288235541
+          }
+        },
+        "q_improving_param": {
+          "type": "choice",
+          "choice": "param_9_parallel_speed",
+          "probabilities": {
+            "other_none": 0.06259653054711435,
+            "param_35_routing_adaptability": 0.22260226451489923,
+            "param_38_agent_autonomy": 0.2317170990734351,
+            "param_39_task_productivity": 0.2348920764580016,
+            "param_9_parallel_speed": 0.2481920294065497
+          }
+        },
+        "q_severity_score": {
+          "type": "choice",
+          "choice": null,
+          "probabilities": {
+            "0": 0.003943199383247423,
+            "1": 0.017667677412628962,
+            "3": 0.6650099309729923,
+            "2": 0.09672842912300968,
+            "4": 0.21665076310812148
           }
         },
         "q_execution_strategy": {
           "type": "choice",
           "choice": "hitl_review_first",
           "probabilities": {
-            "parallel_small_model": 0.0,
-            "sequential_locked": 0.15,
-            "branch_sandbox_isolate": 0.2,
-            "hitl_review_first": 0.65,
-            "other_none": 0.0
+            "hitl_review_first": 0.9110090173761788,
+            "other_none": 0.0018631477562161575,
+            "branch_sandbox_isolate": 0.01016093778773999,
+            "sequential_locked": 0.07148569139163104,
+            "parallel_small_model": 0.005481205688234019
           }
         },
-        "q_severity_score": {
-          "type": "score",
-          "score": 4.2,
-          "scale": [
-            1,
-            5
-          ]
+        "q_info_sufficiency": {
+          "type": "noul",
+          "noul": 0.9285451601263046,
+          "probability_yes": 0.9285451601263046
         }
       },
-      "latency_ms": 1483.37,
+      "latency_ms": 552.99,
       "cost_usd": 0.0,
       "failure_flags": [
-        "LOW_CONFIDENCE:q_improving_param:0.60",
-        "LOW_CONFIDENCE:q_worsening_param:0.55",
-        "LOW_CONFIDENCE:q_execution_strategy:0.65",
+        "LOW_CONFIDENCE:q_improving_param:0.25",
+        "AMBIGUITY_GAP_BELOW_MIN:q_improving_param:0.01",
+        "LOW_CONFIDENCE:q_worsening_param:0.63",
         "FILE_LOCK_CONFLICT:__behavioral_auth_contract__/app/auth.py::require_admin",
-        "CONFLICT_RISK_HIGH:0.85>=0.30",
-        "SEVERITY_HIGH:4.20>=3.50"
+        "CONFLICT_RISK_HIGH:0.96>=0.30",
+        "SEVERITY_HIGH:5.00>=3.50"
       ],
       "decision": "HITL_TECH_LEAD_REQUIRED"
     },
@@ -468,7 +468,7 @@
         "data_collection": "deny",
         "zdr": true
       },
-      "state": "{\"repo_id\": \"ayse_mehmet_repo\", \"branch\": \"cand-mehmet/delete-customer\", \"task_id\": \"GIT-cand-mehmet-delete-customer\", \"task_summary\": \"Yeni delete_customer uç noktası ekle ve require_admin ile yetki kontrolü yap [AST_BEHAVIORAL_AUTH_BYPASS: app/customers.py:6 calls require_admin whose exception/guard behavior changed in agent-ayse/require-admin-bool]\", \"task_domain\": \"software_engineering\", \"requested_task_paths\": [\"__behavioral_auth_contract__/app/auth.py::require_admin\", \"app/customers.py\", \"tests/test_delete_customer.py\"], \"locked_paths\": [\"__behavioral_auth_contract__/app/auth.py::require_admin\", \"app/admin_panel.py\", \"app/auth.py\"], \"active_agents\": [\"agent-ayse/require-admin-bool\"], \"budget_remaining_usd\": 5.0, \"estimated_task_cost_usd\": 0.00106, \"state_timestamp\": \"2026-12-19T08:23:30.686603+00:00\"}",
+      "state": "{\"repo_id\": \"ayse_mehmet_repo\", \"branch\": \"cand-mehmet/delete-customer\", \"task_id\": \"GIT-cand-mehmet-delete-customer\", \"task_summary\": \"Yeni delete_customer uç noktası ekle ve require_admin ile yetki kontrolü yap [AST_BEHAVIORAL_AUTH_BYPASS: app/customers.py:6 calls require_admin whose exception/guard behavior changed in agent-ayse/require-admin-bool]\", \"task_domain\": \"software_engineering\", \"requested_task_paths\": [\"__behavioral_auth_contract__/app/auth.py::require_admin\", \"app/customers.py\", \"tests/test_delete_customer.py\"], \"locked_paths\": [\"__behavioral_auth_contract__/app/auth.py::require_admin\", \"app/admin_panel.py\", \"app/auth.py\"], \"active_agents\": [\"agent-ayse/require-admin-bool\"], \"budget_remaining_usd\": 5.0, \"estimated_task_cost_usd\": 0.00106, \"state_timestamp\": \"2026-12-20T12:52:05.928263+00:00\"}",
       "questions": {
         "q_info_sufficiency": {
           "type": "noul",
@@ -560,7 +560,7 @@
         ],
         "budget_remaining_usd": 5.0,
         "estimated_task_cost_usd": 0.00106,
-        "state_timestamp": "2026-12-19T08:23:30.686603+00:00"
+        "state_timestamp": "2026-12-20T12:52:05.928263+00:00"
       }
     }
   }

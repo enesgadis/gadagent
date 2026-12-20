@@ -354,7 +354,10 @@ def run_phase2_eval() -> dict[str, Any]:
     elif os.environ.get("GROQ_API_KEY", "").strip():
         active_backend = "LIVE_GROQ_FREE_API"
     elif os.environ.get("GEMINI_API_KEY", "").strip():
-        active_backend = "LIVE_GEMINI_FREE_API"
+        if os.environ.get("GEMINI_FORCE_GENERATIVE", "").strip() == "1":
+            active_backend = "LIVE_GEMINI_FREE_API"
+        else:
+            active_backend = "LIVE_GEMINI_DECISIONS_API (google/gemini-decision-1, output_tokens=0)"
     else:
         active_backend = "MOCK_FALLBACK"
     live_key_present = active_backend != "MOCK_FALLBACK"
@@ -697,7 +700,7 @@ def run_phase2_eval() -> dict[str, Any]:
     )
 
     report = {
-        "phase": "Phase 2 - System 1 40-Run Eval (3x Option Order + A->B Chain) + Live Google Patents + HITL + Ratchet",
+        "phase": "Final - System 1 40-Run Eval (gemini-decision-1, output_tokens=0) + GitHub/SO Primary & EPO OPS Secondary Prior Art + HITL + Ratchet",
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "execution_mode": active_backend,
         "transparency_notice": transparency_notice,

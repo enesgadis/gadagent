@@ -3,11 +3,18 @@
 Academic Literature Grounding (Replacing Mechanical Parameters with Software/AI/Security Parameters):
 1. Mann, D. L. & Dewulf, S. (2003/2005). "Updating the Contradiction Matrix" (TRIZCON 2003) &
    "New and Emerging Contradiction Elimination Tools", Creativity and Innovation Management,
-   Vol. 14, Issue 1, pp. 42-53. DOI: 10.1111/j.1467-8691.2005.00326.x
+   Vol. 14, Issue 1, pp. 42-53. DOI: 10.1111/j.1467-8691.2005.00321.x
+   (https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1467-8691.2005.00321.x)
 2. Rea, K. C. (2001/2002). "TRIZ and Software — 40 Principle Analogies" (The TRIZ Journal) &
    "Applying TRIZ to Software Problems" (TRIZCON 2002).
 3. ISO/IEC 25010:2023. Systems and software engineering — SQuaRE Product Quality Model
    (Performance Efficiency, Security, Reliability, Maintainability, Compatibility, Flexibility).
+
+Matrix Provenance Note (Transparency):
+- Parameter labels (1..39) are mapped onto Software/AI/Security ISO 25010 concepts (zero mechanical terms).
+- Contradiction cell indices (e.g., (39, 27)) retain Altshuller/Mann classical matrix lookup mappings
+  re-interpreted through software engineering principle analogies (Rea, 2001/2002), and TRIZ runs ONLY
+  when the pre-merge gate stops a risky merge — never on clean auto-routed merges.
 
 Domain: Vertical #3 - Multi-Agent Coding Conflict, Security & Cost Engine (YZM-A615).
 Zero third-party dependencies (Python stdlib only).
@@ -25,7 +32,8 @@ TRIZ_LITERATURE_REFERENCES: list[dict[str, str]] = [
         "year": "2005",
         "title": "New and Emerging Contradiction Elimination Tools (Updating the Contradiction Matrix for Software/Non-Mechanical Systems)",
         "venue": "Creativity and Innovation Management, Vol. 14, Issue 1, pp. 42-53",
-        "doi": "10.1111/j.1467-8691.2005.00326.x",
+        "doi": "10.1111/j.1467-8691.2005.00321.x",
+        "url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1467-8691.2005.00321.x",
     },
     {
         "authors": "Rea, K. C.",

@@ -1,66 +1,52 @@
-# YZM-A615 — FİNAL SUNUM & CANLI DEMO OKUMA METNİ (21 Aralık 2026)
+# YZM-A615 Final Sunumu — Okuma Metni (10–12 Dakika)
 
-> **Not:** Telefondan doğrudan okuyabilirsin. Slaytlarda konuşma metni yoktur; sadece temiz başlıklar, tablolar ve ekran görüntüleri vardır. Toplam süre: **~10 dakika** (Slaytlar 6 dk + Canlı Demo 4 dk).
+> **Not:** Bu metin yalnızca senin telefondan veya notlardan okuman içindir; slaytlarda yer almaz. Slayt geçişleri işaretlidir.
 
 ---
 
-## Slayt 1 — Kapak
-> "Merhaba hocam, ben Enes Gadiş. Kırmızı Hap yolunda geliştirdiğim **GADAgent-Gate** projesinin Final sunumunu yapıyorum. Perşembe günkü toplantımızda netleştirdiğimiz gibi projeyi daraltıp çok somut bir soruna odakladık: **Tek başına güvenli olan, ancak birleştiğinde yetki açığı doğuran çoklu-ajan PR çiftlerini merge öncesi yakalayan bir karar ve TRIZ kapısı.**"
+## Slayt 1 — Kapak (30 sn)
+"Merhaba hocam, arkadaşlar. Ben Enes Gadiş. Kırmızı Hap yolunda geliştirdiğim **GADAgent-Gate** projesinin final sunumunu yapacağım. 17 Aralık toplantısında belirlediğimiz daraltılmış odak doğrultusunda projeyi, **tek başına güvenli olan ama birleşince yetki açığı doğuran çoklu ajan PR çiftlerini merge öncesi yakalayan bir karar kapısına** dönüştürdüm."
 
-## Slayt 2 — Temel Sorun & Rakip Analizi ("Ortak Patron Eksikliği")
-> "Aynı repoda birden fazla kişi farklı ajanlarla — örneğin Ayşe Claude Code ile, Mehmet Cursor ile — paralel PR açtığında **ortak bir patron eksikliği** oluşuyor.
->
-> Mevcut araçlara baktığımızda **Claude Code Review** ve **Cursor Bugbot** her PR'ı kendi diff'i içinde tekil inceliyor; **Merget** ise daha çok parametre/imza uyumsuzluğuna bakıyor. Bizim kapımız ise kendini **sahip düzeyinde bir PR reviewer** olarak konumlandırıyor: sorunu işaretliyor, incelenecek satırları ve çözümü öneriyor, son kararı Tech Lead'e bırakıyor."
+## Slayt 2 — Problem: Ortak Sahip Eksikliği ve Uç Örnek (1.5 dk)
+"Aynı kod deposunda farklı geliştiricilerin tetiklediği Cursor, Claude Code veya Antigravity gibi ajanlar birbirinden habersiz paralel PR açıyor. Bu PR'ların ortak bir sahibi yok.
 
-## Slayt 3 — Araştırma Sorusu (RQ) ve Hipotezler
-> "Çalışmamızın araştırma sorusu şu: *Tek başına güvenli ama birleşince yetki açığı doğuran ajan PR çiftlerini, davranışsal kod analizi ile karar modelini birleştiren bir merge öncesi kapı, yalnızca AST imza kontrolü ve tekil PR incelemesine göre ne kadar iyi yakalar?*
->
-> Hipotezimiz ($H_1$), birleşik kapının tespit oranını anlamlı biçimde artırırken **yanlış pozitif oranını yüzde 10 tavanının altında** tutmasıdır."
+Somut örneğimiz **Ayşe ve Mehmet vakası**:
+- Başlangıçta `require_admin(user)` fonksiyonu yönetici olmayan kullanıcıda `ForbiddenError` fırlatıyor.
+- **Ayşe (PR A)** kodu sadeleştirmek için `require_admin` fonksiyonunu hata fırlatmaktan çıkarıp `True/False` döndüren hale getiriyor ve depodaki mevcut tüm çağrıları güncelliyor. Kendi testleri geçiyor.
+- Aynı gün **Mehmet (PR B)** eski sözleşmeye güvenerek yeni bir `delete_customer` uç noktası ekliyor ve `require_admin(user)` çağrısının dönüş değerine bakmıyor. Onun testleri de geçiyor.
+- İki PR farklı dosyalarda olduğu için **Git çakışma vermiyor**. Fonksiyon adı ve parametre sayısı değişmediği için **klasik AST uyarı vermiyor**. 'Yönetici silebiliyor mu?' testi bile geçiyor.
+- Ama iki PR birleştiği anda, sisteme giriş yapmış **sıradan herhangi bir kullanıcı müşteri silebiliyor**."
 
-## Slayt 4 — Uç Örnek: Ayşe (PR A) ve Mehmet (PR B)
-> "Hocam sizinle birlikte seçtiğimiz uç vaka tam olarak bu:
-> - Başlangıç kodunda `require_admin` fonksiyonu yönetici olmayan kullanıcıda **hata fırlatarak** işlemi durduruyor.
-> - **PR A'da Ayşe'nin ajanı** kodu sadeleştirip `require_admin` fonksiyonunu `True/False` dönecek şekilde değiştiriyor ve mevcut bütün eski çağrıları da güncelliyor.
-> - **PR B'de Mehmet'in ajanı** ise aynı gün eski koda bakarak yeni bir `delete_customer` uç noktası ekliyor ve `require_admin`'in hâlâ hata fırlatıp durduracağını sanarak dönüş değerini kontrol etmiyor.
-> - İkisi birleştiğinde `require_admin` sessizce `False` dönüyor, kod alt satıra geçiyor ve **giriş yapmış sıradan bir kullanıcı istediği müşteriyi silebiliyor.**"
+## Slayt 3 — Rakip Konumlandırması: Merget Farkı (45 sn)
+"Bu alanda en yakın rakip **Merget**. Aradaki farkı tek cümleyle şöyle özetleyebiliriz: **Merget PR'ları sıralayıp ardışık CI testiyle birleştirirken, GADAgent-Gate tek başına testleri geçen iki PR'ın birleşince doğuracağı yetki ve davranışsal sözleşme kırılmasını merge öncesinde davranışsal AST + `gemini-decision-1` + TRIZ #2 ile yakalayıp somut düzeltme önerisiyle Tech Lead'e sunar.** Yani yalnızca birleştirme sırası değil, sahip düzeyinde bir güvenlik inceleme kapısı kuruyoruz."
 
-## Slayt 5 — Neden Gözden Kaçar? (5 Kontrolün Hepsi Geçer)
-> "Bu açığın tehlikesi şu: 5 klasik kontrolün tamamından geçiyor.
-> 1. PR A tek başına testlerini geçiyor.
-> 2. PR B tek başına `main` üzerinde testlerini geçiyor.
-> 3. Git farklı dosyalar olduğu için sıfır çakışma diyor.
-> 4. Klasik AST parametre kontrolü, fonksiyon adı ve parametre sayısı (`require_admin(user)`) aynı kaldığı için sıfır uyarı veriyor.
-> 5. 'Yönetici silebiliyor mu?' testi bile geçiyor.
-> Açığı ancak birleşmiş kodda yetkisiz kullanıcı testi yapılırsa ya da bizim kapımız gibi merge öncesi birleşik davranış analizi yapılırsa yakalayabiliyoruz."
+## Slayt 4 — 4 Katmanlı Mimari & Güncellemeler (1.5 dk)
+"Kapımız 4 katmandan oluşuyor ve Faz 2'den sonra dört kritik güncelleme yaptım:
+1. **System 1 Karar Modeli:** Üretken `gemini-3.5-flash-lite` yerine doğrudan Google'ın yerel **`gemini-decision-1`** karar API'sine (`output_tokens: 0`) geçtim. Metin üretmiyor, doğrudan kalibreli olasılık döndürüyor.
+2. **Davranışsal Çapraz-PR AST & Yazılım TRIZ:** Fonksiyonların `raise → return` dönüşümünü ve iç koruyucu kaldırmasını çift yönlü yakalıyor. TRIZ parametreleri ISO 25010 yazılım kavramlarına uyarlandı; burada şeffaf bir not düşeyim: `(39, 27)` gibi hücre indeksleri klasik Altshuller/Mann matris eşleştirmesini koruyor, yazılım analojileriyle yorumlanıyor ve **TRIZ yalnızca kapı durduğunda çalışıyor**. Mann & Dewulf (2005) DOI'si de çalışan `00321.x` bağlantısına düzeltildi.
+3. **Önce GitHub Issues / Stack Overflow, İkincil EPO OPS:** Yazılım dikeyinde birincil kanıt olarak canlı GitHub Issues ve Stack Overflow'u, ikincil kanıt olarak resmi EPO OPS patent API'sini bağlıyoruz.
+4. **Tech Lead Onay Kapısı (HITL):** Son karar ve imza insanda kalıyor; `gadagent enforce` reddedilen veya yetki açığı taşıyan birleşmeyi `exit 2` ile engelliyor."
 
-## Slayt 6 — GADAgent-Gate'in 5 Adımı & TRIZ #2 Çözümü
-> "Bizim kapımız bu birleşmeyi 5 adımda yakalıyor:
-> 1. **Davranışsal Kod Analizi:** PR A'nın `require_admin` fonksiyonunu `raise`'den `return bool`'a çevirdiğini, PR B'nin ise bunu `customers.py` 6. satırda dönüş değerini kontrol etmeden çağırdığını buluyor.
-> 2. **Karar Modeli (System 1):** 'Bu iki değişiklik birleşince yetki kontrolü etkisiz kalıyor mu?' riskini ölçüyor.
-> 3. **Eşik:** Risk eşiği aşıldığı için birleşmeyi durduruyor (`HITL_TECH_LEAD_REQUIRED`).
-> 4. **Yazılım TRIZ (#2 Ayırma / Taking out):** Çelişkiyi çözmek için somut mimari öneri veriyor: *`require_admin` hata fırlatmaya devam etsin; `True/False` dönen yeni fonksiyonun adı `is_admin` olsun.*
-> 5. **Tech Lead Onayı:** Tech Lead onaylıyor ve kopyalanabilir görev PR A'nın ajanına geri gidiyor."
+## Slayt 5 — Canlı Demo: Ayşe / Mehmet 3 Adım (2.5 dk)
+*(Burada terminalde `python C:\gadagent\faz2\demo_ayse_mehmet.py` komutunu veya `GADAgentGate.exe` panelini göster)*
+"Şimdi Ayşe ve Mehmet vakasını 3 adımda canlı görelim:
+- **Adım 1:** PR A'nın kendi testi geçiyor, PR B'nin kendi testi geçiyor, Git merge-tree temiz, klasik AST 0 uyarı veriyor.
+- **Adım 2:** İki dalı gerçekten birleştiriyoruz. Admin olmayan sıradan kullanıcıyla `delete_customer('cust-42')` çağrısı yapıyoruz — bakın sonuç: `status=200, deleted=True`, müşteri veritabanından silindi.
+- **Adım 3:** Aynı dal çiftini GADAgent-Gate'ten geçiriyoruz. Kapı `LIVE_GEMINI_DECISIONS_API` (`gemini-decision-1`) ile **HITL_TECH_LEAD_REQUIRED** verip birleşmeyi durduruyor, `app/customers.py:6` satırını işaretliyor ve **TRIZ #2 Ayırma** ilkesiyle şu çözümü öneriyor: *`require_admin` hata fırlatmaya devam etsin, `True/False` dönen yeni fonksiyonun adı `is_admin` olsun.*"
 
-## Slayt 7 — 16 PR Çifti × 3 Yöntem Kıyaslama Deneyi Sonuçları
-> "Hipotezimizi ölçmek için 8'i birleşik yetki açığı doğuran, 8'i tamamen güvenli **16 gerçekçi PR çifti** hazırlayıp 3 yöntemle koşturduk:
-> - **Yalnızca Klasik AST İmza Kontrolü:** 8 açıktan **0'ını** yakaladı (`Recall = %0`).
-> - **Tekil PR İncelemesi:** Her PR tek başına güvenli olduğu için 8 açıktan **0'ını** yakaladı (`Recall = %0`).
-> - **GADAgent-Gate Birleşik Kapısı:** 8 yetki açığının **8'ini de (`Recall = %100`)** yakaladı ve 8 güvenli çiftte **%0 yanlış pozitif** üreterek `%10` tavanının altında kaldı.
->
-> Dürüst bir not: Güvenli 5 auth çiftinde davranışsal analiz sıfır alarm üretse de ücretsiz Gemini ihtiyatlı olarak 'belirsiz' döndürdü; bu da kalibre Jev karar modelinin önemini bir kez daha gösteriyor."
+## Slayt 6 — 40 Koşuluk System 1 Eval: Öncesi vs. Sonrası (1.5 dk)
+"Peki `gemini-3.5-flash-lite` yerine **`gemini-decision-1`** karar modeline geçmek ne değiştirdi? Aynı 40 koşuluk eval protokolünü canlı olarak yeniden koşturdum:
+- Bileşik skor **0.6617'den 0.9223'e** çıktı.
+- En çarpıcı sonuç **Option-Order Bias**: Üretken modelde 8 senaryonun 7'sinde seçenek sırası değişince karar kayıyordu (**0.8750**); `gemini-decision-1` ile **sıfır sapma (0.0000)** aldık.
+- Kalibrasyon hatası (ECE) **0.3450'den 0.1057'ye** düştü.
+- Ortalama gecikme **1278 ms'den 481 ms'ye** indi — tam refleks bandında ve **0 çıktı tokenı (`output_tokens: 0`)** ile."
 
-## Slayt 8 — Yazılım TRIZ + Canlı Kaynaklar (EPO OPS, GitHub Issues, Stack Overflow)
-> "Toplantıdaki geri bildirimleriniz doğrultusunda iki önemli iyileştirme yaptık:
-> - **TRIZ Matrisi:** Mekanik terimlerin tamamını kaldırdık; 39 parametreyi **Mann & Dewulf (2005)**, **Rea (2001/2002)** ve **ISO/IEC 25010** yazılım/güvenlik modeline bağladık.
-> - **Canlı Kaynaklar:** Sabit patent listesini tamamen sildik. Onaylanan **EPO OPS (Espacenet)** anahtarıyla Microsoft'un 10 Aralık 2026 tarihli `US20260397608A1` patentini canlı çektik; ayrıca yazılım dikeyine özel canlı **GitHub Issues** (`microsoft/TypeScript#13219` throws/catch sözleşmesi) ve **Stack Overflow** aramalarını ekledik."
+## Slayt 7 — 16 PR Çifti × 3 Yöntem Kıyaslaması (Ön Bulgu) (1.5 dk)
+"Araştırma sorumuz için 8 yetki açığı ve 8 güvenli kontrolden oluşan 16 PR çiftini üç yöntemle kıyasladık. Veri seti 16 çift olduğu için bunu **ön bulgu** olarak sunuyorum:
+- Klasik AST imza kontrolü: **%0 Recall** (8 açığın 8'ini de kaçırdı).
+- Tekil PR incelemesi: **%0 Recall** (her PR tek başına güvenli olduğu için hepsini kaçırdı).
+- **GADAgent-Gate:** **8/8 (%100 Recall, F1 = 0.8421)** yakaladı.
+- **Dürüst sınır tespiti:** Yalnızca davranışsal AST sensörü 0/8 yanlış pozitif (%0 FPR) verirken, `gemini-decision-1` ile uçtan uca kapı 8 güvenli çiftin 3'ünde (`N01, N02, N05`) temkinli davranıp `0.30` risk eşiği nedeniyle Tech Lead onayı istedi (**FPR = %37.5**). Yani H1'in yakalama kısmı güçlü biçimde desteklenirken, ≤ %10 FPR hedefi için AST temizken System 1 risk eşiğinin kalibre edilmesi bir sonraki adımımızdır."
 
-## Slayt 9 — 40 Koşuluk System 1 Eval & Şeffaf Sınırlar
-> "System 1 tarafında 40 canlı koşuda toplam **0.6617** skor ölçtük (`Injection = 1.0`, `Stale = 10/10`, `OrderBias = 0.875`). Sözleşmemiz `typesafe/jev-1.14` için hazır; ücretsiz Gemini'nin 1.3 sn gecikmesi ve sıra yanlılığı, genel LLM'in neden gerçek bir System 1 karar modeli yerine geçemediğinin kanıtı oldu.
->
-> Bilinen sınırlarımız da şeffaf: Davranışsal AST şu an Python ve commit edilmiş Git dalları içindir; gerçek GitHub entegrasyonu yerine yerel IDE ve sıfır `.env` sızıntılı Windows EXE üzerinden simüle edilmiştir."
-
-## Slayt 10 — Canlı Demo Akışı (3 Adım — Şimdi Ekranda Gösteriyorum)
-> "Şimdi son olarak 3 adımlı canlı demomuzu göstereyim:
-> 1. Önce terminalde `python faz2/demo_ayse_mehmet.py` ile **PR A ve PR B'nin ayrı ayrı testleri geçtiğini**,
-> 2. Ardından ikisi birleştiğinde **sıradan bir kullanıcının `cust-42` müşterisini gerçekten sildiğini**,
-> 3. Son olarak da **GADAgent-Gate IDE panelinde** aynı birleşmenin `app/customers.py:6` satırında nasıl yakalanıp durdurulduğunu ve TRIZ #2 `is_admin` önerisinin nasıl çıktığını gösteriyorum. Dinlediğiniz için teşekkür ederim."
+## Slayt 8 — Kapanış, Kaynakça ve Soru-Cevap (1 dk)
+"Özetle: Çoklu ajan çağında tekil PR incelemesi yetmiyor; birleşik davranışsal sözleşme kapısı gerekiyor. Gerçek `gemini-decision-1` karar modeliyle Option-Order Bias'ı sıfırladık, 481 ms refleks hızına indik, Ayşe/Mehmet açığını uçtan uca yakalayıp TRIZ #2 ile çözüm ürettik ve tüm sınırlamalarımızı şeffafça raporladık. Sorularınızı alabilirim, teşekkürler."

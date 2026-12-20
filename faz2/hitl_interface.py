@@ -569,8 +569,11 @@ def _detect_system1_label() -> str:
     if os.environ.get("GROQ_API_KEY", "").strip():
         return "Groq Cloud"
     if os.environ.get("GEMINI_API_KEY", "").strip():
-        model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
-        return f"Gemini Free ({model})"
+        if os.environ.get("GEMINI_FORCE_GENERATIVE", "").strip() == "1":
+            model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+            return f"Gemini Generative ({model})"
+        dmodel = os.environ.get("GEMINI_DECISION_MODEL", "gemini-decision-1").strip()
+        return f"Gemini Decisions ({dmodel}, out=0)"
     return "Yerel Mock Fallback"
 
 
@@ -1570,7 +1573,7 @@ def create_web_server(
             <div class="viz-toolbar">
               <div>
                 <b>Yazılım & Güvenlik TRIZ 39x39 Matrisi</b>
-                <span class="viz-caption" style="margin-left:8px;">Mann &amp; Dewulf (2005, DOI: 10.1111/j.1467-8691.2005.00326.x) · Rea (2001/2002) · ISO/IEC 25010</span>
+                <span class="viz-caption" style="margin-left:8px;">Mann &amp; Dewulf (2005, DOI: 10.1111/j.1467-8691.2005.00321.x) · Rea (2001/2002) · ISO/IEC 25010 (Klasik matris hücreleri yazılım parametrelerine uyarlanmıştır; yalnızca kapı durduğunda çalışır)</span>
               </div>
               <span id="triz-count-badge" class="kv-badge mono">185 / 1521 dolu hücre</span>
             </div>
