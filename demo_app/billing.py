@@ -1,4 +1,4 @@
-"""Base billing module for same-file disjoint symbol (TRIZ #1) scenario."""
+"""Billing module: Cand 1 updates format_invoice_line."""
 
 
 def calculate_tax(amount: float) -> float:
@@ -6,4 +6,4 @@ def calculate_tax(amount: float) -> float:
 
 
 def format_invoice_line(item: str, amount: float) -> str:
-    return f"{item}: {amount}"
+    return f"{item} -> ${amount:,.2f}"
