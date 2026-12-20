@@ -1,4 +1,4 @@
-"""Base auth module for GitHub multi-agent PR demo scenarios."""
+"""Auth module updated by Agent Alpha (audience required)."""
 
 
 class ForbiddenError(PermissionError):
@@ -11,7 +11,7 @@ def require_admin(user):
     return True
 
 
-def verify_jwt(token: str) -> dict:
-    if not token:
-        raise ValueError("empty token")
-    return {"sub": "user-1"}
+def verify_jwt(token: str, audience: str) -> dict:
+    if not token or not audience:
+        raise ValueError("token and audience required")
+    return {"sub": "user-1", "aud": audience}
