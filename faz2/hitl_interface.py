@@ -1288,12 +1288,27 @@ def create_web_server(
                 patent_list_html = ""
                 pats = (tr.get("patent_hook_result") or {}).get("matches") or []
                 if pats:
-                    pitems = "".join(
-                        f"<li><a href='{html.escape(p['url'])}' target='_blank' class='mono'>{html.escape(p['patent_id'])}</a> "
-                        f"— {html.escape(p['title'])} <span class='muted'>({html.escape(p.get('architectural_transfer',''))})</span></li>"
-                        for p in pats[:3]
-                    )
-                    patent_list_html = f"<div class='sub-sec'><b>Eşleşen Kaynaklar (EPO OPS · GitHub Issues · Stack Overflow)</b><ul class='dense-list'>{pitems}</ul></div>"
+                    primary_pats = [p for p in pats if p.get("source") in ("github_issues_live", "stackoverflow_live")][:2]
+                    epo_pats = [p for p in pats if p.get("source") == "epo_ops_live_biblio"][:2]
+                    shown_pats = primary_pats + epo_pats
+                    if not shown_pats:
+                        shown_pats = pats[:4]
+                    pitems = ""
+                    for p in shown_pats:
+                        src = p.get("source", "")
+                        if src == "epo_ops_live_biblio":
+                            tier_badge = "<span class='status-badge ok' style='margin-right:6px;'>EPO OPS Patent</span>"
+                        elif src == "github_issues_live":
+                            tier_badge = "<span class='status-badge warn' style='margin-right:6px;'>Birincil · GitHub</span>"
+                        elif src == "stackoverflow_live":
+                            tier_badge = "<span class='status-badge warn' style='margin-right:6px;'>Birincil · StackOverflow</span>"
+                        else:
+                            tier_badge = ""
+                        pitems += (
+                            f"<li>{tier_badge}<a href='{html.escape(p['url'])}' target='_blank' class='mono'>{html.escape(p['patent_id'])}</a> "
+                            f"— {html.escape(p['title'])} <span class='muted'>({html.escape(p.get('architectural_transfer',''))})</span></li>"
+                        )
+                    patent_list_html = f"<div class='sub-sec'><b>Eşleşen Kaynaklar (Birincil: GitHub/StackOverflow · İkincil: Canlı EPO OPS Patentleri)</b><ul class='dense-list'>{pitems}</ul></div>"
 
                 bottom_decision_html = f"""
                 <div class='bottom-decision-wrap'>
