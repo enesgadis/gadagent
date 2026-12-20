@@ -49,8 +49,21 @@ DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 def load_local_dotenv(env_path: str | Path | None = None) -> None:
     """Load key=value pairs from local .env without overriding existing env vars."""
-    path = Path(env_path) if env_path else Path(__file__).resolve().parent / ".env"
-    if not path.exists():
+    import sys
+
+    candidates: list[Path] = []
+    if env_path:
+        candidates.append(Path(env_path))
+    else:
+        candidates.append(Path(__file__).resolve().parent / ".env")
+        candidates.append(Path.cwd() / ".env")
+        if getattr(sys, "frozen", False):
+            exe_dir = Path(sys.executable).resolve().parent
+            candidates.append(exe_dir / ".env")
+            candidates.append(exe_dir.parent.parent / ".env")
+
+    path = next((c for c in candidates if c.exists()), None)
+    if path is None:
         return
     for raw_line in path.read_text(encoding="utf-8").splitlines():
         line = raw_line.strip()
