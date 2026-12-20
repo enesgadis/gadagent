@@ -1,4 +1,4 @@
-"""Base auth module for GitHub multi-agent PR demo scenarios."""
+"""Auth module updated by PR A (Ayse)."""
 
 
 class ForbiddenError(PermissionError):
@@ -6,9 +6,7 @@ class ForbiddenError(PermissionError):
 
 
 def require_admin(user):
-    if not getattr(user, "is_admin", False):
-        raise ForbiddenError("403 Admin yetkisi gerekli")
-    return True
+    return bool(getattr(user, "is_admin", False))
 
 
 def verify_jwt(token: str) -> dict:
