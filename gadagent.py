@@ -494,7 +494,7 @@ def cmd_pr_check(args: argparse.Namespace) -> int:
 
 
 def cmd_install_hook(args: argparse.Namespace) -> int:
-    """Install real Git hooks (`pre-commit`, `pre-push`, and/or `pre-merge-commit`)."""
+    """Install real Git hooks (`pre-commit`, `post-commit`, `pre-push`, and/or `pre-merge-commit`)."""
     repo = Path(args.repo).resolve()
     hooks_dir = repo / ".git" / "hooks"
     hooks_dir.mkdir(parents=True, exist_ok=True)
@@ -511,6 +511,12 @@ def cmd_install_hook(args: argparse.Namespace) -> int:
                 "#!/bin/sh\n"
                 "# GADAgent-Gate Pre-Commit Open-PR & Compositional Auth Hook\n"
                 f"python \"{cli_posix}\" pr-check \"{repo_posix}\" --staged --base \"{base_branch}\"\n"
+            )
+        elif hk == "post-commit":
+            script = (
+                "#!/bin/sh\n"
+                "# GADAgent-Gate Post-Commit Open-PR Advisory Check\n"
+                f"python \"{cli_posix}\" pr-check \"{repo_posix}\" --base \"{base_branch}\" || true\n"
             )
         elif hk == "pre-push":
             script = (
@@ -695,9 +701,9 @@ def main() -> int:
     p_enf.add_argument("--base", default="main")
     p_enf.set_defaults(func=cmd_enforce)
 
-    p_hk = sub.add_parser("install-hook", help="Install Git hooks (pre-commit, pre-push, or pre-merge-commit)")
+    p_hk = sub.add_parser("install-hook", help="Install Git hooks (pre-commit, post-commit, pre-push, or pre-merge-commit)")
     p_hk.add_argument("repo", nargs="?", default=".", help="Path to Git repo")
-    p_hk.add_argument("--hook", choices=["all", "pre-commit", "pre-push", "pre-merge-commit"], default="all")
+    p_hk.add_argument("--hook", choices=["all", "pre-commit", "post-commit", "pre-push", "pre-merge-commit"], default="all")
     p_hk.add_argument("--base", default="main")
     p_hk.set_defaults(func=cmd_install_hook)
 
