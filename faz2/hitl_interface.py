@@ -994,6 +994,14 @@ def create_web_server(
 
     base_dir = manager.queue_path.parent
     scenarios_list = _load_demo_scenarios()
+    if not scenarios_list and not getattr(sys, "frozen", False):
+        try:
+            import build_scenarios
+
+            build_scenarios.build_all_scenarios()
+            scenarios_list = _load_demo_scenarios()
+        except Exception:  # noqa: BLE001
+            pass
     default_repo_fallback = (
         Path(scenarios_list[0]["path"])
         if scenarios_list

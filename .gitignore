@@ -1,6 +1,7 @@
 # Gizli anahtarlar ve yerel ajan ayarları (Slayt 18 - Apeiro Security uyarısı)
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 .claude/settings.local.json
@@ -11,12 +12,13 @@ __pycache__/
 *.py[cod]
 .eval_*_tmp.jsonl
 
-# Faz 3 EXE build çıktıları
+# Faz 3 EXE build çıktıları ve yerel üretilen örnek Git depoları
 .build_venv/
 build/
 dist/
 *.spec
 ~$*
 faz2/ayse_mehmet_repo/
+faz2/sample_billing_repo/
 senaryolar/*/
 !senaryolar/scenarios_manifest.json
