@@ -1,21 +1,26 @@
 # YZM-A615 — Final Proje Raporu
 
-**Proje Adı:** GADAgent-Gate — Birleşik Ajan PR'ları İçin Merge Öncesi Yetki ve Davranışsal Sözleşme Kapısı  
+**Proje Adı:** GADAgent-Gate — Git Hooks (`pre-commit` / `pre-push`) & Açık PR Birleşik Yetki Kontrol Kapısı  
 **Öğrenci:** Enes Gadiş  
 **Ders / Öğretim Üyesi:** YZM-A615 · Dr. Nurettin Şenyer  
-**Teslim Tarihi:** 21 Aralık 2026 (Final Sunumu)  
-**Yol / Dikey:** Kırmızı Hap [B] · Dikey #3 (Çoklu Ajan Kodlama Çakışma & Maliyet Motoru — 17 Aralık toplantısında daraltılmış nihai odak)  
-**GitHub Deposu & CI Kapısı:** `https://github.com/enesgadis/gadagent` (Private · `.github/workflows/gadagent-gate.yml`)
+**Teslim Tarihi:** 28 Aralık 2026 (Final Teslimi — Git Hooks & Açık PR Kontrolü)  
+**Yol / Dikey:** Kırmızı Hap [B] · Dikey #3 (Çoklu Ajan Kodlama Çakışma & Maliyet Motoru — Git Hooks + Açık PR Kontrol Kapısı)  
+**GitHub Deposu & Demo:** `https://github.com/enesgadis/gadagent` (Private) · `https://github.com/enesgadis/gadagent-demo` (6 İzole Senaryo)
 
 ---
 
-## 1. Yönetici Özeti ve Revize Problem Tanımı
+## 1. Yönetici Özeti ve Pratik Geliştirici Akışı (Git Hooks + Açık PR Kontrolü)
 
 Aynı kod deposunda farklı geliştiricilerin tetiklediği bağımsız kodlama ajanları (Cursor, Claude Code, Antigravity) tek bir üst orkestratör olmadan paralel PR'lar ürettiğinde, **ortak sahip (owner) eksikliği** nedeniyle kritik bir kör nokta doğar: **her biri tek başına güvenli olan, kendi birim testlerini geçen ve Git merge sırasında çakışma üretmeyen iki PR, birleştiğinde canlı yetki açığı (compositional authorization bypass) yaratabilir.** (İşi tek bir merkezi orkestratör dağıtıyorsa bu kapıya ihtiyaç azalır.)
 
-Bu çalışma, söz konusu kör noktayı kapatmak için **sahip düzeyinde bir merge öncesi kontrol kapısı (GADAgent-Gate)** geliştirir:
-- Kapı sıfırdan kod yazmaz; iki ajan PR'ının birleşim etkisini **1) Git `merge-tree` + davranışsal çapraz-PR AST analizi**, **2) Google Gemini Decisions API (`gemini-decision-1`, `output_tokens: 0`)**, **3) yalnızca kapı durduğunda çalışan yazılım TRIZ matrisi (#2 Ayırma)** ve **4) Tech Lead (HITL) onay kapısı** ile denetler.
-- En yakın rakip **Merget** (`https://merget.ai/`) ile tek cümlelik fark: **Merget PR'ları sıralayıp ardışık CI testiyle birleştirirken, GADAgent-Gate tek başına testleri geçen iki PR'ın birleşince doğuracağı yetki ve davranışsal sözleşme kırılmasını merge öncesinde davranışsal AST + `gemini-decision-1` + TRIZ #2 ile yakalayıp somut düzeltme önerisiyle Tech Lead'e sunar.**
+Bu çalışma, söz konusu kör noktayı doğrudan geliştiricinin günlük **`git commit` / `git push`** akışında kapatan bir **Git Hooks (`pre-commit` & `pre-push`) + Açık PR Kontrol Kapısı (`gadagent.py pr-check`)** geliştirir:
+- Geliştirici kendi dalında `git commit` veya `git push` çalıştırdığında `.git/hooks/pre-commit` (veya `pre-push`) otomatik tetiklenir:
+  1. Önce mevcut staged/commit değişikliğinin **`main` ile tutarlılığını** kontrol eder (*"`main` ile tutarlılığında sorun yok"*).
+  2. Ardından bekleyen açık PR'ları (`gh pr list`, GitHub REST API, `.gadagent_open_prs.json` manifesti veya yerel eşzamanlı dallar üzerinden) tarar ve her biriyle birleşik davranışsal AST + `git merge-tree` analizi yapar.
+  3. Bekleyen PR'lardan biriyle (ör. **3 bekleyen PR içinden PR #2**) birleşik yetki/sözleşme açığı tespit ederse **`gemini-decision-1` (`output_tokens: 0`)** + **TRIZ #2 Ayırma** ile geliştiriciye net bir uyarı basıp **`git commit` / `git push` işlemini anında durdurur (`exit 2`)**:
+     > *"Şu anki commit'in `main` ile tutarlılığında sorun yok; ancak PR kontrolü yaptığımda bekleyen 3 tane PR var. Bunları kontrol ettiğimde 2 nolu PR içindeki değişikliğin senin yaptığın bu değişiklikle birlikte problem çıkartacağını görüyorum!"*
+  4. Geliştirici önerilen düzeltmeyi yapıp tekrar `git commit` attığında tüm açık PR'lar temiz geçer ve commit **`exit 0`** ile tamamlanır.
+- En yakın rakip **Merget** (`https://merget.ai/`) ile tek cümlelik fark: **Merget PR'ları sıralayıp ardışık CI testiyle birleştirirken, GADAgent-Gate geliştiricinin daha `git commit` / `git push` anında bekleyen açık PR'larla birleşince doğuracağı yetki ve davranışsal sözleşme kırılmasını davranışsal AST + `gemini-decision-1` + TRIZ #2 ile yakalayıp somut düzeltme önerisiyle durdurur.**
 
 ---
 
@@ -52,8 +57,9 @@ Bu çalışma, söz konusu kör noktayı kapatmak için **sahip düzeyinde bir m
    - `faz2/git_ast_engine.py`, `raise → return` dönüşümünü (`RAISE_TO_RETURN_UNCHECKED_CALL`) ve iç yetki koruyucu kaldırmasını (`INTERNAL_GUARD_REMOVED_BY_PROVIDER`) çift yönlü tespit eder.
    - `triz_engine.py` içindeki hem **39 parametre** (ISO/IEC 25010) hem de **40 çözüm ilkesi** (Rea, 2001/2002 yazılım analojileri) mekanik/kimya terimlerinden tamamen arındırılmıştır (`(39, 27)` hücresi yazılım ilkelerine `[1, 24, 10, 35]` olarak uyarlanmış; yetki zafiyeti hücreleri `(9, 31)`, `(35, 31)`, `(39, 31)` ilk sırada **İlke #2 Ayırma / Sözleşme Ayrıştırma** döndürecek biçimde yapılandırılmıştır). Mann & Dewulf (2005) kaynağı çalışan Wiley DOI'sine (`10.1111/j.1467-8691.2005.00321.x`) düzeltilmiştir. **TRIZ yalnızca kapı birleşmeyi durdurduğunda çalışır.**
 3. **Katman 3 — Önce GitHub Issues / Stack Overflow (Birincil), İkincil EPO OPS Patentleri:** Canlı GitHub Issues API ve Stack Overflow API v2.3 birincil kanıt (`primary`), resmi EPO OPS 3.2 bibliyografik patent API'si (`US12831543B1`, `US20260397608A1`) ikincil kanıt (`secondary`) olarak çalışır.
-4. **Katman 4 — Tech Lead Onayı (HITL), Masaüstü IDE & GitHub Actions PR Kapısı:**
-   - **Masaüstü Uygulaması (`GADAgentGate.exe`):** 5 hazır demo senaryosu seçicisi, `Klasör Seç` ve canlı **`GitHub Çek`** (`+refs/pull/*/head:refs/heads/pr-*` ile herhangi bir GitHub deposunun açık PR'larını indirip tarama) özelliğine sahiptir.
+4. **Katman 4 — Git Hooks (`pre-commit` / `pre-push`), Tech Lead Masaüstü IDE & GitHub Actions CI:**
+   - **Git Hooks (`gadagent.py install-hook <repo>` + `gadagent.py pr-check <repo> --staged`):** `.git/hooks/pre-commit` (Git index'inden HEAD'e dokunmadan geçici `commit-tree` anlık görüntüsü alarak) ve `.git/hooks/pre-push` kancalarını tek komutla kurar. Canlı doğrulama (`python faz2/demo_git_hook_pr_check.py`): 3 bekleyen PR (`PR #1 tax-rounding`, `PR #2 Ayşe require_admin->bool`, `PR #3 reporting-helper`) üzerinde **Test A** (`git commit` → `main` temiz, **PR #2** yakalandı, `LIVE_GEMINI_DECISIONS_API` risk `0.99`, şiddet `4.82/5` → **commit engellendi**) ve **Test B** (koruma eklendikten sonra `git commit` → 3/3 PR temiz → **`exit 0` onaylandı**).
+   - **Masaüstü Uygulaması (`GADAgentGate.exe`):** Tech Lead'in görsel kanıt inceleme ve onay kokpitidir; 5 hazır demo senaryosu seçicisi, `Klasör Seç`, canlı **`GitHub Çek`** (`enesgadis/gadagent-demo`), açılır/kapanır klasör ağacı ve `HATA_ACIKLAMASI.md` görüntüleme özelliğine sahiptir.
    - **GitHub Actions CI Kapısı (`.github/workflows/gadagent-gate.yml` + `gadagent.py github-gate`):** `pull_request` açıldığında diğer açık PR dallarıyla birleşimi tarar, Markdown inceleme kartını `$GITHUB_STEP_SUMMARY` ve PR yorumuna yazar; yetki açığı varsa `exit 2` ile GitHub Merge butonunu bloklar, TRIZ #2 çözümünden sonra `exit 0` ile onay verir.
 
 ---
