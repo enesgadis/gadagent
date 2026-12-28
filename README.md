@@ -4,7 +4,7 @@
 **Öğrenci:** Enes Gadiş  
 **Yol / Dikey:** Kırmızı Hap [B] · Dikey #3 (Çoklu Ajan Kodlama Çakışma & Maliyet Motoru)  
 **Canlı 6-Senaryolu Demo Deposu:** `https://github.com/enesgadis/gadagent-demo`  
-**Depodaki Teslim Belgeleri:** [`FINAL_RAPOR.md`](FINAL_RAPOR.md) · [`FINAL_RAPOR.docx`](FINAL_RAPOR.docx) · [`FINAL_SUNUM.pptx`](FINAL_SUNUM.pptx) · [`faz2/eval_faz2_report.json`](faz2/eval_faz2_report.json) · [`faz2/eval_faz2_logs.jsonl`](faz2/eval_faz2_logs.jsonl) (40 koşu logu)
+**Depodaki Teslim Belgeleri:** [`FINAL_SUNUM.pptx`](FINAL_SUNUM.pptx) · [`faz2/eval_faz2_report.json`](faz2/eval_faz2_report.json) · [`faz2/eval_faz2_logs.jsonl`](faz2/eval_faz2_logs.jsonl) (40 koşu logu) · [`faz2/eval_final_pr_pairs_report.json`](faz2/eval_final_pr_pairs_report.json)
 
 ---
 
@@ -126,10 +126,7 @@ gadagent/
 ├── gadagent.py                        # Ana CLI: pr-check, install-hook, check, ast, enforce, github-gate
 ├── jev_harness.py                     # System 1 (gemini-decision-1, out=0) istemcisi ve güvenlik eşikleri
 ├── triz_engine.py                     # Yazılım & Güvenlik 39x39 TRIZ matrisi ve 40 buluşçu ilke
-├── FINAL_RAPOR.md / FINAL_RAPOR.docx  # Final proje raporu
 ├── FINAL_SUNUM.pptx                   # 13 slaytlık final sunumu
-├── FINAL_OKUMA_METNI.md               # Sunum konuşma metni
-├── PROJE_OZETI.md                     # Baştan sona proje çalışma özeti
 ├── .github/workflows/gadagent-gate.yml# GitHub Actions PR ön-kontrol iş akışı
 └── faz2/
     ├── git_ast_engine.py              # Git merge-tree + davranışsal/imza Python AST motoru
