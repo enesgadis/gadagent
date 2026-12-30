@@ -18,6 +18,14 @@ $VenvPython = Join-Path $VenvDir "Scripts\python.exe"
 $DistDir = Join-Path $ProjectRoot "dist\GADAgentGate"
 $BuildDir = Join-Path $ProjectRoot "build"
 
+# Stop running GADAgentGate.exe if open so DLLs in dist\GADAgentGate are unlocked
+Stop-Process -Name "GADAgentGate" -Force -ErrorAction SilentlyContinue
+Start-Sleep -Milliseconds 600
+if (Test-Path $DistDir) {
+    attrib -R "$DistDir\*" /S /D 2>$null
+    Remove-Item -Recurse -Force $DistDir -ErrorAction SilentlyContinue
+}
+
 if (-not (Test-Path $VenvPython)) {
     Write-Host "[1/4] Creating dedicated build virtual environment (.build_venv)..."
     python -m venv $VenvDir
@@ -53,6 +61,11 @@ if (Test-Path $EvalReport) {
     $PyInstallerArgs += @("--add-data", "faz2\eval_faz2_report.json;.")
 }
 
+$PatentCache = Join-Path $ProjectRoot "faz2\.patent_cache.json"
+if (Test-Path $PatentCache) {
+    $PyInstallerArgs += @("--add-data", "faz2\.patent_cache.json;faz2")
+}
+
 $ScenariosDir = Join-Path $ProjectRoot "senaryolar"
 if (Test-Path $ScenariosDir) {
     $PyInstallerArgs += @("--add-data", "senaryolar;senaryolar")
@@ -63,9 +76,14 @@ $PyInstallerArgs += (Join-Path $ProjectRoot "desktop\launcher.py")
 & $VenvPython @PyInstallerArgs
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller build failed" }
 
+$EnvExample = Join-Path $ProjectRoot ".env.example"
+if (Test-Path $EnvExample) {
+    Copy-Item $EnvExample (Join-Path $DistDir ".env.example") -Force
+}
+
 Write-Host "[4/4] Verifying bundle security (.env exclusion) and sample_billing_repo\.git..."
 $LeakedEnv = Get-ChildItem -Path $DistDir -Recurse -Force -File -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name -eq ".env" -or $_.Name -like ".env.*" }
+    Where-Object { ($_.Name -eq ".env" -or $_.Name -like ".env.*") -and ($_.Name -ne ".env.example") }
 if ($LeakedEnv) {
     $LeakedEnv | Remove-Item -Force
     throw "SECURITY ABORT: .env file detected inside dist bundle and removed!"
@@ -83,3 +101,43 @@ if (-not (Test-Path $ExePath)) {
 
 Write-Host "BUILD SUCCESS: $ExePath"
 Write-Host "Verified: 0 .env files bundled, sample_billing_repo\.git intact."
+
+Write-Host "[5/6] Packaging GADAgentGate_Portable.zip (preserving hidden .git directories, 0 .env)..."
+$PortableZip = Join-Path $ProjectRoot "dist\GADAgentGate_Portable.zip"
+& $VenvPython -c @"
+import os, zipfile
+from pathlib import Path
+src = Path(r'$DistDir')
+zout = Path(r'$PortableZip')
+if zout.exists():
+    zout.unlink()
+git_heads = 0
+with zipfile.ZipFile(zout, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+    for root, dirs, files in os.walk(src):
+        for fn in files:
+            if fn == '.env' or (fn.startswith('.env.') and fn != '.env.example'):
+                raise RuntimeError(f'SECURITY ABORT: {fn} found!')
+            full = Path(root) / fn
+            rel = full.relative_to(src)
+            if rel.as_posix().endswith('.git/HEAD'):
+                git_heads += 1
+            zf.write(full, rel.as_posix())
+assert git_heads >= 1, 'No .git/HEAD found in portable zip!'
+print(f'PORTABLE_ZIP_OK: {zout} ({zout.stat().st_size / (1024*1024):.1f} MB, git_repos={git_heads})')
+"@
+if ($LASTEXITCODE -ne 0) { throw "Portable ZIP creation failed" }
+
+Write-Host "[6/6] Building single-file Windows installer GADAgentGate_Setup.exe..."
+& $VenvPython -m PyInstaller --noconfirm --clean --onefile --noconsole `
+    --name "GADAgentGate_Setup" `
+    --add-data "$PortableZip;." `
+    (Join-Path $ProjectRoot "desktop\installer_wizard.py")
+if ($LASTEXITCODE -ne 0) { throw "Setup EXE build failed" }
+
+if (Test-Path $BuildDir) {
+    attrib -R "$BuildDir\*" /S /D 2>$null
+    Remove-Item -Recurse -Force $BuildDir -ErrorAction SilentlyContinue
+}
+
+$SetupExe = Join-Path $ProjectRoot "dist\GADAgentGate_Setup.exe"
+Write-Host "INSTALLER READY: $SetupExe"

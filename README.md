@@ -28,10 +28,16 @@ Aynı kod deposunda farklı geliştiricilerin ortak bir üst orkestratör olmada
 
 ## 2. Sıfırdan Kurulum ve Çalıştırma Komutları
 
-> **Önkoşullar:** **Python 3.11+** ve **Git**.  
-> Çekirdek CLI, Git Hooks, Web IDE ve tüm demolar **yalnızca Python standart kütüphanesiyle (`stdlib`)** çalışır; zorunlu `pip install` adımı yoktur. (Yalnızca sıfırdan Windows `.exe` derlemek isterseniz `pip install -r requirements-build.txt` kullanılır.)
+### Seçenek A — Windows Tek Tık Kurulum (`GADAgentGate_Setup.exe` · Python Gerektirmez)
+Python veya terminal komutu kullanmadan doğrudan masaüstü uygulaması olarak denemek için:
+1. Depodaki **Releases** bölümünden **`GADAgentGate_Setup.exe`** dosyasını indirin ve çift tıklayın *(Windows SmartScreen uyarısı çıkarsa **Ek bilgi → Yine de çalıştır** seçin; yalnızca **Git** kurulu olması yeterlidir)*.
+2. Açılan kurulum sihirbazında **`Kur ve Başlat`** düğmesine basın *(isteğe bağlı olarak kendi `GEMINI_API_KEY` anahtarınızı girebilirsiniz; boş bırakırsanız yerel deterministik modda hemen açılır, geliştirici anahtarı gömülü değildir)*.
+3. Masaüstüne **`GADAgent-Gate`** kısayolu oluşturulur ve uygulama 5 hazır senaryoyla + **`GitHub Çek`** özelliğiyle doğrudan açılır.
 
-### Adım Adım Sıfırdan Kurulum
+### Seçenek B — Kaynak Koddan Sıfırdan Kurulum (`CLI` + `Git Hook` + `Web IDE`)
+> **Önkoşullar:** **Python 3.11+** ve **Git**.  
+> Çekirdek CLI, Git Hooks, Web IDE ve tüm demolar **yalnızca Python standart kütüphanesiyle (`stdlib`)** çalışır; zorunlu `pip install` adımı yoktur. (Sıfırdan kendi bilgisayarınızda `GADAgentGate_Setup.exe` derlemek isterseniz PowerShell'de `./build_exe.ps1` çalıştırmanız yeterlidir.)
+
 ```bash
 # 1) Depoyu temiz bir klasöre klonlayın
 git clone https://github.com/enesgadis/gadagent.git

@@ -61,6 +61,9 @@ def load_local_dotenv(env_path: str | Path | None = None) -> None:
             exe_dir = Path(sys.executable).resolve().parent
             candidates.append(exe_dir / ".env")
             candidates.append(exe_dir.parent.parent / ".env")
+        appdata = os.environ.get("APPDATA")
+        if appdata:
+            candidates.append(Path(appdata) / "GADAgent" / ".env")
 
     path = next((c for c in candidates if c.exists()), None)
     if path is None:

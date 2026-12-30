@@ -98,7 +98,8 @@ def resolve_repo_path(cli_repo: str | None = None) -> Path:
     if cfg.get("last_repo_path"):
         candidates.append(Path(str(cfg["last_repo_path"])).expanduser().resolve())
 
-    # Bundled sample_billing_repo (frozen or dev)
+    # Bundled scenario 01 (Ayşe/Mehmet) & sample_billing_repo (frozen or dev)
+    candidates.append((root / "senaryolar" / "01_ayse_mehmet_yetki_acigi").resolve())
     candidates.append((root / "sample_billing_repo").resolve())
     candidates.append((root / "faz2" / "sample_billing_repo").resolve())
 
