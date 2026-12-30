@@ -12,11 +12,14 @@ __pycache__/
 *.py[cod]
 .eval_*_tmp.jsonl
 
-# Faz 3 EXE build çıktıları, yerel arşiv, kişisel not/raporlar ve üretilen örnek Git depoları
+# Faz 3 EXE build çıktıları, yerel videolar, çalışma logları, yerel arşiv ve örnek depolar
 .build_venv/
 build/
 dist/
 *.spec
+*.mp4
+*.mkv
+*.webm
 ~$*
 arsiv/
 FINAL_OKUMA_METNI.md
@@ -24,6 +27,11 @@ FINAL_RAPOR.md
 FINAL_RAPOR.docx
 PROJE_OZETI.md
 GADAgentGate_Baslat.bat
+faz2/hitl_queue.jsonl
+faz2/hitl_decisions.jsonl
+faz2/real_repo_eval_logs.jsonl
+faz2/real_git_mvp_report.json
+faz2/ayse_mehmet_demo_report.json
 faz2/ayse_mehmet_repo/
 faz2/sample_billing_repo/
 senaryolar/*/
