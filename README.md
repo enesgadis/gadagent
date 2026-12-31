@@ -30,7 +30,7 @@ Aynı kod deposunda farklı geliştiricilerin ortak bir üst orkestratör olmada
 
 ### Seçenek A — Windows Tek Tık Kurulum (`GADAgentGate_Setup.exe` · Python Gerektirmez)
 Python veya terminal komutu kullanmadan doğrudan masaüstü uygulaması olarak kurup girmek için:
-1. **[GADAgentGate_Setup.exe İndir (v1.0.0 · 26 MB)](https://github.com/enesgadis/gadagent/releases/download/v1.0.0/GADAgentGate_Setup.exe)** bağlantısına tıklayın *(veya sağdaki [Releases v1.0.0](https://github.com/enesgadis/gadagent/releases/tag/v1.0.0) sayfasından indirin)* ve dosyayı çalıştırın *(Windows SmartScreen uyarısı çıkarsa **Ek bilgi → Yine de çalıştır** seçin; bilgisayarda yalnızca **Git** kurulu olması yeterlidir)*.
+1. **[GADAgentGate_Setup.exe İndir (26 MB)](https://github.com/enesgadis/gadagent/raw/main/installer/GADAgentGate_Setup.exe)** bağlantısına tıklayın *(veya depodaki [`installer/GADAgentGate_Setup.exe`](installer/GADAgentGate_Setup.exe) sayfasından **Download raw file** düğmesine basın)* ve dosyayı çalıştırın *(Windows SmartScreen uyarısı çıkarsa **Ek bilgi → Yine de çalıştır** seçin; bilgisayarda yalnızca **Git** kurulu olması yeterlidir)*.
 2. Açılan kurulum sihirbazında **`Kur ve Başlat`** düğmesine basın *(isteğe bağlı olarak kendi `GEMINI_API_KEY` anahtarınızı girebilirsiniz; boş bırakırsanız yerel deterministik modda hemen açılır, geliştirici anahtarı gömülü değildir)*.
 3. Masaüstüne **`GADAgent-Gate`** kısayolu oluşturulur ve uygulama 5 hazır senaryoyla + **`GitHub Çek`** özelliğiyle doğrudan açılır.
 
@@ -133,6 +133,7 @@ gadagent/
 ├── jev_harness.py                     # System 1 (gemini-decision-1, out=0) istemcisi ve güvenlik eşikleri
 ├── triz_engine.py                     # Yazılım & Güvenlik 39x39 TRIZ matrisi ve 40 buluşçu ilke
 ├── FINAL_SUNUM.pptx                   # 13 slaytlık final sunumu
+├── installer/GADAgentGate_Setup.exe   # Windows tek tık kurulum sihirbazı (anahtar gömülü değildir)
 ├── .github/workflows/gadagent-gate.yml# GitHub Actions PR ön-kontrol iş akışı
 └── faz2/
     ├── git_ast_engine.py              # Git merge-tree + davranışsal/imza Python AST motoru
