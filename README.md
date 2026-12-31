@@ -4,7 +4,7 @@
 **Öğrenci:** Enes Gadiş  
 **Yol / Dikey:** Kırmızı Hap [B] · Dikey #3 (Çoklu Ajan Kodlama Çakışma & Maliyet Motoru)  
 **Canlı 6-Senaryolu Demo Deposu:** `https://github.com/enesgadis/gadagent-demo`  
-**Depodaki Teslim Belgeleri:** [`FINAL_SUNUM.pptx`](FINAL_SUNUM.pptx) · [`faz2/eval_faz2_report.json`](faz2/eval_faz2_report.json) · [`faz2/eval_faz2_logs.jsonl`](faz2/eval_faz2_logs.jsonl) (40 koşu logu) · [`faz2/eval_final_pr_pairs_report.json`](faz2/eval_final_pr_pairs_report.json)
+**Depodaki Teslim Belgeleri:** [`Enes Gadiş GADAgent Proje Sunumu.pptx` (Doğrudan İndir)](https://github.com/enesgadis/gadagent/raw/main/Enes%20Gadi%C5%9F%20GADAgent%20Proje%20Sunumu.pptx) · [`faz2/eval_faz2_report.json`](faz2/eval_faz2_report.json) · [`faz2/eval_faz2_logs.jsonl`](faz2/eval_faz2_logs.jsonl) (40 koşu logu) · [`faz2/eval_final_pr_pairs_report.json`](faz2/eval_final_pr_pairs_report.json)
 
 ---
 
@@ -132,7 +132,7 @@ gadagent/
 ├── gadagent.py                        # Ana CLI: pr-check, install-hook, check, ast, enforce, github-gate
 ├── jev_harness.py                     # System 1 (gemini-decision-1, out=0) istemcisi ve güvenlik eşikleri
 ├── triz_engine.py                     # Yazılım & Güvenlik 39x39 TRIZ matrisi ve 40 buluşçu ilke
-├── FINAL_SUNUM.pptx                   # 13 slaytlık final sunumu
+├── Enes Gadiş GADAgent Proje Sunumu.pptx # 18 slaytlık görselli final sunumu (EXE, Git Hook, TRIZ & Eval)
 ├── installer/GADAgentGate_Setup.exe   # Windows tek tık kurulum sihirbazı (anahtar gömülü değildir)
 ├── .github/workflows/gadagent-gate.yml# GitHub Actions PR ön-kontrol iş akışı
 └── faz2/
